@@ -116,8 +116,6 @@ const scratchWorkspaceRootAtomFamily = Atom.family((environmentId: EnvironmentId
 const THREAD_STATUS_BAR_BLOCKS: ReadonlySet<ThreadDetailsBlockId> = new Set([
   "environment",
   "workspace",
-  "openIn",
-  "scripts",
   "branch",
   "git",
 ]);
@@ -130,7 +128,7 @@ const THREAD_STATUS_BAR_CLASS = cn(
   "[&_button_[data-slot=select-icon]]:w-6 [&_button_[class~='w-8']]:w-6 [&>div>*]:w-auto [&_button]:text-xs",
   "[&_button_[class~='pointer-events-auto'][class~='truncate']]:hidden",
   // Narrow bars drop the least important labels first; the icons keep their tooltips.
-  "@container/status-bar @max-5xl/status-bar:[&_[data-status-bar-block=openIn]_span[class~='not-sr-only']]:sr-only @max-5xl/status-bar:[&_[data-status-bar-block=scripts]_span[class~='not-sr-only']]:sr-only",
+  "@container/status-bar",
   "@max-3xl/status-bar:[&_[data-status-bar-block=git]_span[class~='not-sr-only']]:sr-only @max-2xl/status-bar:[&_[data-status-bar-block=workspace]_[class*='text-box']]:sr-only",
 );
 
