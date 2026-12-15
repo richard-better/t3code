@@ -23592,5 +23592,24 @@
   ],
   "05898f3af596d5b5": "Concluídos",
   "ce9fc6f6047d41ab": "Este mês",
-  "256148f1a73c1d67": "Status da thread"
+  "256148f1a73c1d67": "Status da thread",
+  "1aa7095c917697ce": [
+    "Foto de",
+    " ",
+    { "t": "a", "i": 1, "c": { "i": 2, "v": "v" } },
+    " ",
+    "no",
+    " ",
+    { "t": "a", "i": 3, "c": "Unsplash" }
+  ],
+  "281fbb77d2fa1fc3": "Remover a chave de acesso do Unsplash",
+  "a0fab9d27b407322": "Chave de acesso do Unsplash",
+  "8b1ea4082b80d17b": [
+    "Mostra uma foto do Japão, da Nova Zelândia ou de alpacas atrás das novas threads. Cole a chave de acesso de um app do",
+    " ",
+    { "t": "a", "i": 1, "c": "Unsplash Developers" },
+    "."
+  ],
+  "aeb5f0f0f7608e6b": "Fundo de nova thread",
+  "bbd8d55b1626b713": "unsplash foto imagem papel de parede japão nova zelândia alpaca"
 }

@@ -438,6 +438,12 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "new-thread-background",
+    title: msg("New thread background"),
+    to: "/settings/appearance",
+    searchTerms: [msg("unsplash photo image wallpaper picture japan new zealand alpaca")],
+  },
+  {
     id: "effort-display",
     title: msg("Effort display"),
     to: "/settings/appearance",

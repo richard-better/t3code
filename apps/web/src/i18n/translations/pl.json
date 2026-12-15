@@ -25272,5 +25272,24 @@
   ],
   "05898f3af596d5b5": "Gotowe",
   "ce9fc6f6047d41ab": "Ten miesiąc",
-  "256148f1a73c1d67": "Stan wątku"
+  "256148f1a73c1d67": "Stan wątku",
+  "1aa7095c917697ce": [
+    "Zdjęcie:",
+    " ",
+    { "t": "a", "i": 1, "c": { "i": 2, "v": "v" } },
+    " ",
+    "w serwisie",
+    " ",
+    { "t": "a", "i": 3, "c": "Unsplash" }
+  ],
+  "281fbb77d2fa1fc3": "Usuń klucz dostępu Unsplash",
+  "a0fab9d27b407322": "Klucz dostępu Unsplash",
+  "8b1ea4082b80d17b": [
+    "Pokazuje zdjęcie Japonii, Nowej Zelandii lub alpak za nowymi wątkami. Wklej klucz dostępu aplikacji z",
+    " ",
+    { "t": "a", "i": 1, "c": "Unsplash Developers" },
+    "."
+  ],
+  "aeb5f0f0f7608e6b": "Tło nowego wątku",
+  "bbd8d55b1626b713": "unsplash zdjęcie obraz tapeta japonia nowa zelandia alpaka"
 }
