@@ -11306,9 +11306,16 @@
   "5d79960ab601b701": "Choose shortcut",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
-  "18600b36873c0a35": "T3 Code home",
-  "5afc832c2b411877": "Wrapped 2026",
-  "aba2fe3ecdb4e1ed": [["count", "plural", { "one": [["count"], " attachment"], "other": [["count"], " attachments"] }]],
+  "aba2fe3ecdb4e1ed": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " attachment"],
+        "other": [["count"], " attachments"]
+      }
+    ]
+  ],
   "edb38fdc9f7c97fa": "Unsent draft",
   "90a349d827d1dcf5": "Discard draft",
   "849be05c37ee95a4": "Dropping folders needs the desktop app",
