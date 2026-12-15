@@ -32,6 +32,7 @@ export function ComposerControl({
   const defaultProps = {
     className: composerControlClassName(size, className),
     type: render ? undefined : ("button" as const),
+    "data-composer-control": "",
   };
   return useRender({
     defaultTagName: "button",
