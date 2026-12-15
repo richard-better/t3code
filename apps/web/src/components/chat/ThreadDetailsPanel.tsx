@@ -117,6 +117,11 @@ const THREAD_STATUS_BAR_CLASS = cn(
   "flex h-9 shrink-0 items-center gap-0.5 overflow-x-auto overflow-y-hidden border-t border-border/60 bg-background px-2 [scrollbar-width:none]",
   "[&_[data-thread-panel-run-context]]:w-auto [&_[data-thread-panel-run-context]]:flex-row",
   "[&_[class~='h-8']]:h-7 [&_[class~='min-h-8']]:min-h-7 [&_[class*='text-[13px]']]:text-xs [&_[class~='gap-2.5']]:gap-1.5 [&_[class~='px-2.5']]:px-2 [&_svg[class~='size-4']]:size-3.5 [&_svg[class~='size-4.5']]:size-4",
+  "[&_button_[data-slot=select-icon]]:w-6 [&_button_[class~='w-8']]:w-6 [&>div>*]:w-auto [&_button]:text-xs",
+  "[&_button_[class~='pointer-events-auto'][class~='truncate']]:hidden",
+  // Narrow bars drop the least important labels first; the icons keep their tooltips.
+  "@container/status-bar @max-5xl/status-bar:[&_[data-status-bar-block=openIn]_span[class~='not-sr-only']]:sr-only @max-5xl/status-bar:[&_[data-status-bar-block=scripts]_span[class~='not-sr-only']]:sr-only",
+  "@max-3xl/status-bar:[&_[data-status-bar-block=git]_span[class~='not-sr-only']]:sr-only @max-2xl/status-bar:[&_[data-status-bar-block=workspace]_[class*='text-box']]:sr-only",
 );
 
 export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
@@ -339,7 +344,14 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         {order
           .filter((id) => THREAD_STATUS_BAR_BLOCKS.has(id) && blocks[id] !== null)
           .map((id) => (
-            <div key={id} className="flex shrink-0 items-center empty:hidden">
+            <div
+              key={id}
+              data-status-bar-block={id}
+              className={cn(
+                "flex shrink-0 items-center empty:hidden",
+                id === "branch" && "ms-auto",
+              )}
+            >
               {blocks[id]}
             </div>
           ))}
