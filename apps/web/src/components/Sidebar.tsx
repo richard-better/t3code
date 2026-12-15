@@ -4149,7 +4149,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               marker="pinned-header"
                               label={gt({ context: "sidebar section" })`Pinned`}
                               visible={from !== null}
-                              separated={workingThreads.length > 0}
+                              {...(workingThreads.length > 0
+                                ? {
+                                    heading: {
+                                      label: gt({ context: "sidebar section" })`Done`,
+                                      count: pinnedThreads.length + activeThreads.length,
+                                    },
+                                  }
+                                : {})}
                               isDropTarget={dragTargetSection === "pinned"}
                             />,
                           );
