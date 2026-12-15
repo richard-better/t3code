@@ -416,7 +416,7 @@ export default function ProjectScriptsControl({
             <MenuPopup
               align="end"
               {...(isPanel ? { anchor: panelAnchorRef } : {})}
-              className={isPanel ? "w-(--anchor-width)" : undefined}
+              className={isPanel ? "w-[max(var(--anchor-width),18rem)]" : undefined}
             >
               {scriptItems}
             </MenuPopup>
@@ -460,7 +460,11 @@ export default function ProjectScriptsControl({
               >
                 <ChevronDownIcon className={THREAD_DETAILS_PANEL_CHEVRON_CLASS} />
               </MenuTrigger>
-              <MenuPopup align="end" anchor={panelAnchorRef} className="w-(--anchor-width)">
+              <MenuPopup
+                align="end"
+                anchor={panelAnchorRef}
+                className="w-[max(var(--anchor-width),18rem)]"
+              >
                 {scriptItems}
               </MenuPopup>
             </Menu>
