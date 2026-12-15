@@ -414,6 +414,7 @@ import {
 import type { ExpandedImagePreview } from "./chat/ExpandedImagePreview";
 import { ThreadDetailsPanel } from "./chat/ThreadDetailsPanel";
 import { ThreadHeaderActions } from "./chat/ThreadHeaderActions";
+import { NewThreadBackground } from "./newThreadBackground/NewThreadBackground";
 import { NoActiveThreadState } from "./NoActiveThreadState";
 import {
   offersWorkspaceModes,
@@ -4380,7 +4381,8 @@ export default function ChatView(props: ChatViewProps) {
             onDragLeave={workspaceFileDropHandlers.onDragLeave}
             onDrop={workspaceFileDropHandlers.onDrop}
           >
-            <ThreadFind stepRef={findStepRef} onClose={focusComposerStable} />
+            {isDraftHeroState && !embedded ? <NewThreadBackground /> : null}
+            <ThreadFind onClose={focusComposerStable} />
             {isWorkspaceFileDragActive ? <WorkspaceFileDropOverlay /> : null}
             <ChatBannerLane
               environmentId={activeThread.environmentId}
