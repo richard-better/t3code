@@ -10,9 +10,18 @@ export const METRIC_OPTIONS = [
   { value: "limits", label: msg("Limits"), command: "usage.limits" },
 ] as const satisfies readonly { value: UsageMetric; label: string; command: KeybindingCommand }[];
 
+/** The period option that starts on the 1st of the current month; its length changes daily. */
+export const THIS_MONTH_WINDOW_DAYS = 0;
+
+/** The number of days a period option covers today. */
+export function usageWindowSpanDays(days: number, now = new Date()) {
+  return days === THIS_MONTH_WINDOW_DAYS ? now.getDate() : days;
+}
+
 export const WINDOW_OPTIONS = [
   { days: 1, label: msg("Past 24h"), command: "usage.period.day" },
   { days: 7, label: msg("7 days"), command: "usage.period.week" },
+  { days: THIS_MONTH_WINDOW_DAYS, label: msg("This month") },
   { days: 30, label: msg("30 days"), command: "usage.period.month" },
   { days: 90, label: msg("90 days"), command: "usage.period.quarter" },
 ] as const;
