@@ -80,15 +80,27 @@ export function SidebarDragBoundary(props: {
   label: string;
   visible: boolean;
   isDropTarget: boolean;
+  /** Draws a rule above the boundary, for a section listed before it. Padding, not margin, so drags measure it. */
+  separated?: boolean;
 }) {
   return (
     <SortableSidebarMarker
       marker={props.marker}
       data-testid={`sidebar-${props.marker}`}
-      className={cn("pointer-events-none relative mx-0.5 -mb-px", props.visible ? "h-6" : "h-0")}
+      className={cn(
+        "pointer-events-none relative mx-0.5 -mb-px",
+        props.visible ? "h-6" : "h-0",
+        props.separated &&
+          "box-content pt-5 before:absolute before:inset-x-2 before:top-2.5 before:h-px before:bg-sidebar-foreground/12",
+      )}
     >
       {props.visible ? (
-        <div className="sidebar-drag-boundary-label absolute inset-x-2 top-1 flex h-4 items-center gap-2">
+        <div
+          className={cn(
+            "sidebar-drag-boundary-label absolute inset-x-2 flex h-4 items-center gap-2",
+            props.separated ? "top-6" : "top-1",
+          )}
+        >
           <span
             className={cn(
               "shrink-0 text-xs font-medium",
