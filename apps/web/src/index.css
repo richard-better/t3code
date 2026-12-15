@@ -2892,3 +2892,41 @@ code {
 .messages-timeline-scroll:focus-visible {
   outline: none;
 }
+
+/* A new thread page photo shows through the composer, and its headline turns white to sit on it. */
+[data-chat-canvas]:has([data-new-thread-photo]) [data-chat-composer-overlay] {
+  --glass-opacity: 55%;
+  --glass-blur: 24px;
+}
+[data-chat-canvas]:has([data-new-thread-photo])
+  [data-draft-hero-headline]
+  :is(h1, p, button, span) {
+  color: white;
+  border-color: rgb(255 255 255 / 50%);
+  text-shadow: 0 1px 12px rgb(0 0 0 / 35%);
+}
+[data-chat-canvas]:has([data-new-thread-photo]) [data-slot="composer-context-strip"] {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-chat-canvas]:has([data-new-thread-photo])
+  [data-slot="composer-context-strip"]
+  [data-composer-context-control]:not([data-slot="separator"]) {
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 25%);
+  color: white;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+[data-chat-canvas]:has([data-new-thread-photo])
+  [data-slot="composer-context-strip"]
+  [data-composer-context-control]
+  * {
+  color: inherit;
+}
+[data-chat-canvas]:has([data-new-thread-photo])
+  [data-slot="composer-context-strip"]
+  [data-slot="separator"] {
+  display: none;
+}

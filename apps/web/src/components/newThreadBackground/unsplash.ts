@@ -123,6 +123,10 @@ export function unsplashImageUrl(photo: UnsplashPhoto, cssWidth: number, dpr: nu
   return `${photo.rawUrl}&w=${width}&dpr=${Math.min(2, Math.max(1, Math.round(dpr)))}&q=75&auto=format&fit=crop`;
 }
 
+export function unsplashThumbnailUrl(photo: UnsplashPhoto, size: number): string {
+  return `${photo.rawUrl}&w=${size}&h=${size}&dpr=2&q=60&auto=format&fit=crop`;
+}
+
 export function unsplashCreditUrl(): string {
   return `https://unsplash.com/?${UTM}`;
 }
