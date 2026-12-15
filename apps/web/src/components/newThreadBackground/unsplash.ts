@@ -78,9 +78,9 @@ async function searchKeyword(accessKey: string, keyword: string): Promise<Unspla
   url.searchParams.set("orientation", "landscape");
   url.searchParams.set("per_page", "30");
   url.searchParams.set("content_filter", "high");
-  const response = await fetch(url, {
-    headers: { Authorization: `Client-ID ${accessKey}`, "Accept-Version": "v1" },
-  });
+  // A query key, not headers: custom headers need a CORS preflight, which fails from t3code://app.
+  url.searchParams.set("client_id", accessKey);
+  const response = await fetch(url);
   if (!response.ok) throw new Error(`Unsplash search failed with ${response.status}`);
   return decodeSearchResponse(await response.json()).results.map((photo) => ({
     id: photo.id,
