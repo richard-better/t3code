@@ -4405,11 +4405,11 @@ export default function ChatView(props: ChatViewProps) {
             />
             <div
               {...conversationArea}
-              onPointerDownCapture={(event) => {
-                if (!event.isPrimary || event.button !== 0) return;
-                lockSelectionDuringTimelineDrag(composerOverlayElement, view);
-              }}
-              className="relative flex min-h-0 flex-1 flex-col bg-background"
+              className={cn(
+                "relative flex min-h-0 flex-1 flex-col",
+                // The new thread page shows its Unsplash background through the empty timeline.
+                !(isDraftHeroState && !embedded) && "bg-background",
+              )}
             >
               <ThreadWorkspaceMutationIdProvider workspace={threadWorkspace}>
                 <ThreadTimeline
