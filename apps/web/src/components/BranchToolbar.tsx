@@ -402,7 +402,7 @@ const RunContextSelector = memo(function RunContextSelector({
         side={isPanel ? "bottom" : "top"}
         className={
           isPanel
-            ? "w-(--anchor-width)"
+            ? "w-[max(var(--anchor-width),18rem)]"
             : previousWorktreeLabel
               ? "w-[min(21rem,calc(100vw-2rem))]"
               : undefined
