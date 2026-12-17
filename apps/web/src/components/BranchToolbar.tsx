@@ -137,6 +137,8 @@ export interface BranchToolbarHandle {
 interface BranchToolbarProps {
   layout?: "composer" | "panel";
   panelSection?: "all" | "machine" | "workspace" | "branch";
+  /** The branch row in the panel layout; `toolbar` is the compact one-line control with PR badges. */
+  panelBranchDisplay?: "panel" | "toolbar";
   /** Marks the machine row's icon with local checkout or worktree, for when no workspace row shows. */
   badgeWorkspaceMode?: boolean;
   /** The machine row is hidden, so the workspace row shows even for a folder with no worktrees. */
@@ -731,6 +733,7 @@ function useLabelsOverflow(): readonly [
 export const BranchToolbar = memo(function BranchToolbar({
   layout = "composer",
   panelSection = "all",
+  panelBranchDisplay = "panel",
   badgeWorkspaceMode = false,
   machineRowHidden = false,
   forceNewWorktree = false,
@@ -885,9 +888,9 @@ export const BranchToolbar = memo(function BranchToolbar({
         {showWorkspaceRow ? <RunContextSelector {...runContextProps} mode="workspace" /> : null}
         {showBranchRow ? (
           <BranchToolbarBranchSelector
-            displayMode="panel"
+            displayMode={panelBranchDisplay}
             forceNewWorktree={forceNewWorktree}
-            className="w-full"
+            className={panelBranchDisplay === "panel" ? "w-full" : "min-w-0"}
             environmentId={environmentId}
             threadId={threadId}
             {...(draftId ? { draftId } : {})}

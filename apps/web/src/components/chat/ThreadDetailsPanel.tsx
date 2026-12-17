@@ -192,7 +192,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
       : {}),
   };
 
-  const buildBlocks = (density: "full" | "compact" | "essential") => {
+  const buildBlocks = (density: "full" | "compact" | "essential", bar = false) => {
     // Section flags follow the rows that will render, so no empty section steals the divider rule.
     const show = {
       environment: density === "full" && visible.environment,
@@ -262,12 +262,18 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           />
         ) : null,
       branch:
-        show.branch || show.pullRequests ? (
+        show.branch || (show.pullRequests && !bar) ? (
           <>
             {show.branch ? (
-              <BranchToolbar layout="panel" panelSection="branch" {...branchToolbarProps} />
+              <BranchToolbar
+                layout="panel"
+                panelSection="branch"
+                // The card's stacked pull request rows can't fit a one-line bar; badges can.
+                panelBranchDisplay={bar ? "toolbar" : "panel"}
+                {...branchToolbarProps}
+              />
             ) : null}
-            {show.pullRequests ? (
+            {show.pullRequests && !bar ? (
               <>
                 <ThreadDetailsThreadPrRows
                   threadRef={activeThreadRef}
@@ -343,7 +349,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
   };
 
   if (props.presentation === "bar") {
-    const blocks = buildBlocks("full");
+    const blocks = buildBlocks("full", true);
     return (
       <footer
         data-thread-status-bar
