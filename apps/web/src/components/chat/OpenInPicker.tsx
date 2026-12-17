@@ -356,7 +356,7 @@ export const OpenInPicker = memo(function OpenInPicker({
         <MenuPopup
           align="end"
           {...(isPanel ? { anchor: panelAnchorRef } : {})}
-          className={isPanel ? "w-[max(var(--anchor-width),18rem)]" : undefined}
+          className={isPanel ? "w-(--anchor-width)" : undefined}
         >
           {editorItems}
         </MenuPopup>

@@ -380,6 +380,7 @@ import {
   PanelLayoutControls,
   type PanelLayoutControlsProps,
   RightPanelMaximizeControl,
+  ThreadPanelHeaderControl,
   WorkspaceTitlebarControls,
 } from "./chat/PanelLayoutControls";
 import type { ExpandedImagePreview } from "./chat/ExpandedImagePreview";
@@ -4050,8 +4051,12 @@ export default function ChatView(props: ChatViewProps) {
     "rightPanel.toggleMaximized",
   );
   const panelToggleControls = (
-    <PanelLayoutControls {...panelToggleControlProps} showThreadPanelControl={false} />
+    <PanelLayoutControls
+      {...panelToggleControlProps}
+      showThreadPanelControl={!inlineRightPanelOwnsTitleBar}
+    />
   );
+  const threadPanelHeaderControl = <ThreadPanelHeaderControl {...panelToggleControlProps} />;
   const panelLayoutControls = (
     <WorkspaceTitlebarControls
       showMaximizeControl={!shouldUsePlanSidebarSheet}
@@ -4078,80 +4083,6 @@ export default function ChatView(props: ChatViewProps) {
     worktreePath: detailsWorktreePath,
   } = activeThread;
   const detailsTaskList = embedded ? null : findLatestTaskList(serverProjection);
-
-  const threadStatusBar = embedded ? null : (
-    <ThreadDetailsPanel
-      presentation="bar"
-      anchor={threadPanelPopoverAnchorRef}
-      handle={threadPanelPopoverHandle}
-      forceNewWorktree={multipleModelSelections !== null}
-      environmentId={detailsEnvironmentId}
-      threadId={detailsThreadId}
-      projectId={detailsProjectId}
-      worktreePath={detailsWorktreePath}
-      isServerThread={isServerThread}
-      {...(draftId ? { draftId } : {})}
-      composerDraftTarget={composerDraftTarget}
-      activeProjectName={activeProject?.title}
-      activeProjectScripts={activeProject ? activeProjectScripts : undefined}
-      preferredScriptId={
-        activeProject ? (lastInvokedScriptByProjectId[activeProject.id] ?? null) : null
-      }
-      keybindings={keybindings}
-      availableEditors={availableEditors}
-      showOpenInPicker={showOpenInPicker}
-      openInShortcutEnabled={
-        !(
-          rightPanelOpen &&
-          renderedRightPanelSurface?.kind === "file" &&
-          renderedRightPanelSurface.attachment === undefined
-        )
-      }
-      gitCwd={gitCwd}
-      workspaceMutationId={workspaceRevision.revision}
-      isGitRepo={isGitRepo}
-      offersWorkspaceModes={workspaceModesOffered}
-      envLocked={envLocked}
-      availableEnvironments={logicalProjectEnvironments}
-      autoEnvironmentLabel={autoEnvironmentLabel}
-      onAutoEnvironment={
-        draftId &&
-        !envLocked &&
-        canAutoBalanceEnvironments &&
-        loadBalancingSettings.loadBalancingEnabled
-          ? onAutoEnvironmentStable
-          : undefined
-      }
-      {...(canChangeEnvironment ? { onEnvironmentChange: onEnvironmentChangeStable } : {})}
-      onEnvModeChange={onEnvModeChangeStable}
-      envMode={envMode}
-      {...(canOverrideServerThreadEnvMode
-        ? {
-            activeThreadBranchOverride: activeThreadBranch,
-            onActiveThreadBranchOverrideChange: setPendingServerThreadBranch,
-          }
-        : {})}
-      startFromOrigin={startFromOrigin}
-      onStartFromOriginChange={onStartFromOriginChange}
-      {...(canCheckoutPullRequestIntoThread
-        ? { onCheckoutPullRequestRequest: openPullRequestDialogStable }
-        : {})}
-      onComposerFocusRequest={scheduleComposerFocusStable}
-      {...(isGitRepo ? { onOpenChanges: openChangesFromThreadPanelStable } : {})}
-      onRunProjectScript={runProjectScriptStable}
-      onAddProjectScript={saveProjectScriptStable}
-      onUpdateProjectScript={updateProjectScriptStable}
-      onDeleteProjectScript={deleteProjectScriptStable}
-      usage={{
-        providerInstanceId: activeProviderInstanceId,
-        model: activeUsageModel,
-        providers: providerStatuses,
-        sources: serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES,
-        contextWindow: activeContextWindow,
-      }}
-      taskList={detailsTaskList}
-    />
-  );
 
   const content = (
     <div
@@ -4201,6 +4132,7 @@ export default function ChatView(props: ChatViewProps) {
               />
             ) : null}
             {!rightPanelControlsAtRoot && !rightPanelControlsInPanel ? panelLayoutControls : null}
+            {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
             <ChatHeader
               activeThreadEnvironmentId={activeThread.environmentId}
               activeThreadId={activeThread.id}
@@ -4798,6 +4730,80 @@ export default function ChatView(props: ChatViewProps) {
                   onConfirm={handleSwitchCheckoutToThreadStable}
                 />
 
+                <ThreadDetailsPanel
+                  anchor={threadPanelPopoverAnchorRef}
+                  handle={threadPanelPopoverHandle}
+                  forceNewWorktree={multipleModelSelections !== null}
+                  environmentId={detailsEnvironmentId}
+                  threadId={detailsThreadId}
+                  projectId={detailsProjectId}
+                  worktreePath={detailsWorktreePath}
+                  isServerThread={isServerThread}
+                  {...(draftId ? { draftId } : {})}
+                  composerDraftTarget={composerDraftTarget}
+                  activeProjectName={activeProject?.title}
+                  // Open in and project actions sit in the header instead.
+                  activeProjectScripts={undefined}
+                  preferredScriptId={
+                    activeProject ? (lastInvokedScriptByProjectId[activeProject.id] ?? null) : null
+                  }
+                  keybindings={keybindings}
+                  availableEditors={availableEditors}
+                  showOpenInPicker={false}
+                  openInShortcutEnabled={
+                    !(
+                      rightPanelOpen &&
+                      renderedRightPanelSurface?.kind === "file" &&
+                      renderedRightPanelSurface.attachment === undefined
+                    )
+                  }
+                  gitCwd={gitCwd}
+                  workspaceMutationId={workspaceRevision.revision}
+                  isGitRepo={isGitRepo}
+                  offersWorkspaceModes={workspaceModesOffered}
+                  envLocked={envLocked}
+                  availableEnvironments={logicalProjectEnvironments}
+                  autoEnvironmentLabel={autoEnvironmentLabel}
+                  onAutoEnvironment={
+                    draftId &&
+                    !envLocked &&
+                    canAutoBalanceEnvironments &&
+                    loadBalancingSettings.loadBalancingEnabled
+                      ? onAutoEnvironmentStable
+                      : undefined
+                  }
+                  {...(canChangeEnvironment
+                    ? { onEnvironmentChange: onEnvironmentChangeStable }
+                    : {})}
+                  onEnvModeChange={onEnvModeChangeStable}
+                  envMode={envMode}
+                  {...(canOverrideServerThreadEnvMode
+                    ? {
+                        activeThreadBranchOverride: activeThreadBranch,
+                        onActiveThreadBranchOverrideChange: setPendingServerThreadBranch,
+                      }
+                    : {})}
+                  startFromOrigin={startFromOrigin}
+                  onStartFromOriginChange={onStartFromOriginChange}
+                  {...(canCheckoutPullRequestIntoThread
+                    ? { onCheckoutPullRequestRequest: openPullRequestDialogStable }
+                    : {})}
+                  onComposerFocusRequest={scheduleComposerFocusStable}
+                  {...(isGitRepo ? { onOpenChanges: openChangesFromThreadPanelStable } : {})}
+                  onRunProjectScript={runProjectScriptStable}
+                  onAddProjectScript={saveProjectScriptStable}
+                  onUpdateProjectScript={updateProjectScriptStable}
+                  onDeleteProjectScript={deleteProjectScriptStable}
+                  usage={{
+                    providerInstanceId: activeProviderInstanceId,
+                    model: activeUsageModel,
+                    providers: providerStatuses,
+                    sources: serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES,
+                    contextWindow: activeContextWindow,
+                  }}
+                  taskList={detailsTaskList}
+                />
+
                 <PullRequestThreadDialogHost
                   threadKey={activeThreadKey}
                   environmentId={detailsEnvironmentId}
@@ -4936,10 +4942,7 @@ export default function ChatView(props: ChatViewProps) {
       checkpoints={serverProjection?.checkpoints}
       checkpointScopes={serverProjection?.checkpointScopes}
     >
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {content}
-        {threadStatusBar}
-      </div>
+      {content}
     </FileMetadataThreadProvider>
   );
 }
