@@ -3,7 +3,7 @@ import { ImageOffIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import * as Schema from "effect/Schema";
 
-import { useLocalStorage } from "../../hooks/useLocalStorage";
+import { readLocalStorageValue, useLocalStorage } from "../../hooks/useLocalStorage";
 import { cn } from "../../lib/utils";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import {
@@ -21,15 +21,51 @@ import {
 const HIDDEN_STORAGE_KEY = "t3code:new-thread-background-hidden:v1";
 const PICKER_SIZE = 4;
 
-/** The shown photo first, then random others, so the picker always offers a change. */
-function pickPhotos(photos: ReadonlyArray<UnsplashPhoto> | null): UnsplashPhoto[] {
-  if (!photos || photos.length === 0) return [];
+function shuffle(photos: ReadonlyArray<UnsplashPhoto>): UnsplashPhoto[] {
   const shuffled = [...photos];
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
     const other = Math.floor(Math.random() * (index + 1));
     [shuffled[index], shuffled[other]] = [shuffled[other]!, shuffled[index]!];
   }
-  return shuffled.slice(0, PICKER_SIZE);
+  return shuffled;
+}
+
+const backgroundUrl = (photo: UnsplashPhoto) =>
+  unsplashImageUrl(photo, window.innerWidth, window.devicePixelRatio);
+
+// The next visit's photo is chosen and downloaded ahead of time, so the page opens on it.
+const loadedUrls = new Set<string>();
+let upcoming: UnsplashPhoto | null = null;
+
+function preload(photo: UnsplashPhoto) {
+  const url = backgroundUrl(photo);
+  if (loadedUrls.has(url)) return;
+  const image = new Image();
+  image.onload = () => loadedUrls.add(url);
+  image.src = url;
+}
+
+function prepareUpcoming(key: string, current: UnsplashPhoto | null = null) {
+  const choose = (photos: ReadonlyArray<UnsplashPhoto>) => {
+    upcoming = shuffle(photos).find((photo) => photo.id !== current?.id) ?? null;
+    if (upcoming) preload(upcoming);
+  };
+  const photos = readFreshUnsplashPhotos(key);
+  if (photos) choose(photos);
+  else void fetchUnsplashPhotos(key).then(choose, () => undefined);
+}
+
+if (typeof window !== "undefined") {
+  const key = readLocalStorageValue(UNSPLASH_ACCESS_KEY_STORAGE_KEY, "", UnsplashAccessKeySchema);
+  if (key.trim()) prepareUpcoming(key.trim());
+}
+
+/** The upcoming photo first, then random others, so the picker always offers a change. */
+function pickPhotos(photos: ReadonlyArray<UnsplashPhoto> | null): UnsplashPhoto[] {
+  if (!photos || photos.length === 0) return [];
+  const lead = upcoming && photos.some((photo) => photo.id === upcoming?.id) ? [upcoming] : [];
+  const rest = shuffle(photos.filter((photo) => photo.id !== upcoming?.id));
+  return [...lead, ...rest].slice(0, PICKER_SIZE);
 }
 
 /** A random Unsplash photo behind the new thread page, once an access key is set in Settings. */
@@ -68,15 +104,16 @@ export function NewThreadBackground() {
   }, [key, photo]);
 
   const shownPhoto = hidden ? null : photo;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reports the shown photo to Unsplash, as its API guidelines require
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reports the shown photo to Unsplash, as its API guidelines require, and downloads the next visit's photo
   useEffect(() => {
-    if (key && shownPhoto) trackUnsplashUse(key, shownPhoto);
+    if (!key || !shownPhoto) return;
+    trackUnsplashUse(key, shownPhoto);
+    prepareUpcoming(key, shownPhoto);
   }, [key, shownPhoto]);
 
   if (!key || options.length === 0) return null;
-  const src = shownPhoto
-    ? unsplashImageUrl(shownPhoto, window.innerWidth, window.devicePixelRatio)
-    : null;
+  const src = shownPhoto ? backgroundUrl(shownPhoto) : null;
+  const imageReady = src !== null && (loadedUrl === src || loadedUrls.has(src));
   return (
     <>
       {shownPhoto && src ? (
@@ -90,10 +127,13 @@ export function NewThreadBackground() {
             src={src}
             alt=""
             decoding="async"
-            onLoad={() => setLoadedUrl(src)}
+            onLoad={() => {
+              loadedUrls.add(src);
+              setLoadedUrl(src);
+            }}
             className={cn(
               "size-full object-cover transition-opacity duration-500 motion-reduce:transition-none",
-              loadedUrl === src ? "opacity-100" : "opacity-0",
+              imageReady ? "opacity-100" : "opacity-0",
             )}
           />
           {/* Just enough shade for the white headline on a bright sky. */}
