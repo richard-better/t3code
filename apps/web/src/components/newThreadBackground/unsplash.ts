@@ -94,10 +94,19 @@ async function searchKeyword(accessKey: string, keyword: string): Promise<Unspla
   }));
 }
 
-/** Searches every keyword and caches the combined list for a day. */
-export async function fetchUnsplashPhotos(
-  accessKey: string,
-): Promise<ReadonlyArray<UnsplashPhoto>> {
+let inFlight: { accessKey: string; request: Promise<ReadonlyArray<UnsplashPhoto>> } | null = null;
+
+/** Searches every keyword and caches the combined list for a day; callers share one request. */
+export function fetchUnsplashPhotos(accessKey: string): Promise<ReadonlyArray<UnsplashPhoto>> {
+  if (inFlight?.accessKey === accessKey) return inFlight.request;
+  const request = searchAllKeywords(accessKey).finally(() => {
+    if (inFlight?.request === request) inFlight = null;
+  });
+  inFlight = { accessKey, request };
+  return request;
+}
+
+async function searchAllKeywords(accessKey: string): Promise<ReadonlyArray<UnsplashPhoto>> {
   const results = await Promise.all(KEYWORDS.map((keyword) => searchKeyword(accessKey, keyword)));
   const seen = new Set<string>();
   const photos = results.flat().filter((photo) => !seen.has(photo.id) && seen.add(photo.id));
