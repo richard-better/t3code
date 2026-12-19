@@ -47,6 +47,8 @@ import * as Stream from "effect/Stream";
 import { expect, it, vi } from "vite-plus/test";
 import { cdp, page, userEvent } from "vite-plus/test/browser";
 
+import appCss from "~/index.css?inline";
+import { AppRoot } from "~/AppRoot";
 // The route loads ChatView lazily, and its first transform (React Compiler over ~4k lines)
 // takes 6-11s; importing it here keeps that out of the test's timeout.
 import "~/components/ChatView";
@@ -1291,6 +1293,43 @@ it("pastes oversized local files as path chips in full access and keeps the limi
   await expect
     .element(page.getByRole("button", { name: "Preview /tmp/Fight Night Round 3 (USA).7z" }))
     .not.toBeInTheDocument();
+});
+
+it("a single paragraph moves the composer controls below wrapped text and back when shortened", async () => {
+  using stack = new DisposableStack();
+  const style = document.createElement("style");
+  style.textContent = appCss;
+  document.head.append(style);
+  stack.defer(() => style.remove());
+  const thread = threadWithHistory("thread-dictation", 1);
+  using _environment = installFakeEnvironment([thread]);
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+  await page.viewport(1400, 900);
+  const router = getRouter(
+    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
+  );
+  await router.load();
+  await using _app = await render(<AppRoot router={router} />, { router: false });
+  const editor = page.getByTestId("composer-editor");
+  await editor.click();
+  const body = document.querySelector("[data-chat-composer-body]")!;
+  const footer = document.querySelector("[data-chat-composer-footer]")!;
+  const controlsBelow = () =>
+    footer.getBoundingClientRect().top >= body.getBoundingClientRect().bottom - 1;
+
+  await insertText(
+    "This paragraph arrived in one dictation event without any line breaks. ".repeat(8),
+  );
+  await vi.waitFor(() => expect(controlsBelow()).toBe(true));
+  const selectAll = navigator.platform.startsWith("Mac")
+    ? "{Meta>}a{/Meta}"
+    : "{Control>}a{/Control}";
+  await userEvent.keyboard(selectAll);
+  await insertText("Short prompt");
+  await vi.waitFor(() => expect(controlsBelow()).toBe(false));
 });
 
 it("opening the right panel keeps the chat on screen", async () => {
