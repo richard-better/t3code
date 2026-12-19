@@ -22,6 +22,7 @@ import { GitForkIcon, ReplyIcon, SquareTerminalIcon } from "lucide-react";
 import { captureAssistantMessageOpening } from "~/lib/assistantTextSelection";
 import { responseContextRecord } from "~/lib/composerContextRecords";
 import { Button } from "../ui/button";
+import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { ProposedPlanCard } from "./ProposedPlanCard";
 import { ThreadFindTimelineContext } from "./ThreadFindProvider";
 import { HtmlRenderFrame } from "./HtmlRenderFrame";
@@ -47,6 +48,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
     row.projectedItem?.item.id,
   );
   const text = liveText ?? row.message.text;
+  const provider = row.message.runId ? ctx.providerByRun.get(row.message.runId) : undefined;
   const readAloudId = `${ctx.routeThreadKey}:${row.message.id}`;
   const emptyResponse = !row.message.streaming && text.trim().length === 0;
   const messageText = emptyResponse && !row.suppressEmptyResponse ? gt`(empty response)` : text;
@@ -74,9 +76,18 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
           {messageText ? (
             <span
               aria-hidden="true"
-              className="absolute -start-10 bottom-1 hidden size-7 items-center justify-center rounded-full bg-primary text-primary-foreground sm:@md/response:flex"
+              className="absolute -start-10 bottom-1 hidden size-7 items-center justify-center rounded-full bg-card text-card-foreground inset-ring inset-ring-foreground/10 sm:@md/response:flex"
             >
-              <SquareTerminalIcon className="size-4" />
+              {provider ? (
+                <ProviderInstanceIcon
+                  driverKind={provider.driverKind}
+                  displayName={provider.displayName}
+                  acpRegistryIconUrl={provider.acpRegistryIconUrl}
+                  iconClassName="size-4.5"
+                />
+              ) : (
+                <SquareTerminalIcon className="size-4" />
+              )}
             </span>
           ) : null}
           <AssistantCitationSource

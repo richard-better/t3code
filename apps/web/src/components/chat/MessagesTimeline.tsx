@@ -30,6 +30,8 @@ import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
 import {
   type EnvironmentId,
   type MessageId,
+  type OrchestrationV2TurnItem,
+  ProviderDriverKind,
   type RunAttemptId,
   type RunId,
   ThreadId,
@@ -191,7 +193,8 @@ import { ThreadActivityAnnouncer } from "./ThreadActivityAnnouncer";
 import { useStableHandoffRuns, useIncrementalTimelineRows, useStableRows } from "./useTimelineRows";
 import { useClientSettings } from "../../hooks/useSettings";
 import { useAtomValue } from "@effect/atom-react";
-import { serverEnvironment } from "../../state/server";
+import { providersIgnoringCheckedAtAtom, serverEnvironment } from "../../state/server";
+import { deriveProviderInstanceEntries } from "../../providerInstances";
 
 function timelineListStateFor(identity: string): {
   readonly identity: string;
@@ -891,6 +894,19 @@ const ConversationTimeline = memo(function ConversationTimeline({
   );
   // Run status/timestamps change per stream event; keep them out of shared row context.
   const runs = useStableHandoffRuns(runsProp);
+  const providers = useAtomValue(providersIgnoringCheckedAtAtom(activeThreadEnvironmentId));
+  const instances = new Map(
+    deriveProviderInstanceEntries(providers).map((entry) => [entry.instanceId, entry]),
+  );
+  const providerByRun = new Map(
+    runs.map((run) => {
+      const id = run.providerInstanceId;
+      return [
+        run.id,
+        instances.get(id) ?? { driverKind: ProviderDriverKind.make(id), displayName: id },
+      ];
+    }),
+  );
   const minimapItems = deriveTimelineMinimapItems(rows);
   const minimapRowIndices = minimapItems.map((item) => item.rowIndex);
   const restoreRowIndex = restoringThreadPosition
@@ -1546,6 +1562,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     windowsDrivePaths,
     skills,
     runs,
+    providerByRun,
     activeThreadEnvironmentId,
     onRevertToTurnCount,
     onRunShellCommand,
