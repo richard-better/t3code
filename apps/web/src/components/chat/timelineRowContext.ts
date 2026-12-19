@@ -1,4 +1,3 @@
-import type { ProviderInstanceEntry } from "../../providerInstances";
 import type { ToolCallDiffTarget } from "../../diffPanelStore";
 import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
 import type { ThreadRunSummary } from "@t3tools/client-runtime/state/models";
@@ -72,10 +71,6 @@ export interface TimelineRowSharedState {
   windowsDrivePaths?: boolean | undefined;
   skills: ReadonlyArray<ProviderMentionSkill>;
   runs: ReadonlyArray<HandoffTimelineRun>;
-  providerByRun: ReadonlyMap<
-    RunId,
-    Pick<ProviderInstanceEntry, "driverKind" | "displayName" | "acpRegistryIconUrl">
-  >;
   activeThreadEnvironmentId: EnvironmentId;
   onRevertToTurnCount: (targetTurnCount: number, messageId: MessageId) => void;
   onUseArtifactTemplate: (template: CodexArtifactTemplate) => void;

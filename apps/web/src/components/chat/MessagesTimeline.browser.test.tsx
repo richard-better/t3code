@@ -358,7 +358,7 @@ describe("MessagesTimeline work rows", () => {
       message("Run the checks.", {}, "earlier-prompt"),
       message("Previous result.\n\n".repeat(36), { role: "assistant" }, "earlier-reply"),
       message("Start another run.", { runId }, "prompt"),
-      ...Array.from({ length: 8 }, (_, i) =>
+      ...Array.from({ length: 12 }, (_, i) =>
         message(`Checking ${i}.`, { role: "assistant", runId }, `check-${i}`),
       ),
       work("question", {

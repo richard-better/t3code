@@ -18,11 +18,10 @@ import { T, useGT, useMessages } from "gt-react";
 import { use, useState } from "react";
 import { type ChatMessage } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
-import { GitForkIcon, ReplyIcon, SquareTerminalIcon } from "lucide-react";
+import { GitForkIcon, ReplyIcon } from "lucide-react";
 import { captureAssistantMessageOpening } from "~/lib/assistantTextSelection";
 import { responseContextRecord } from "~/lib/composerContextRecords";
 import { Button } from "../ui/button";
-import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { ProposedPlanCard } from "./ProposedPlanCard";
 import { ThreadFindTimelineContext } from "./ThreadFindProvider";
 import { HtmlRenderFrame } from "./HtmlRenderFrame";
@@ -48,21 +47,15 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
     row.projectedItem?.item.id,
   );
   const text = liveText ?? row.message.text;
-  const provider = row.message.runId ? ctx.providerByRun.get(row.message.runId) : undefined;
   const readAloudId = `${ctx.routeThreadKey}:${row.message.id}`;
   const emptyResponse = !row.message.streaming && text.trim().length === 0;
   const messageText = emptyResponse && !row.suppressEmptyResponse ? gt`(empty response)` : text;
 
   return (
     <>
-      <div className="@container/response relative min-w-0 px-1 py-0.5">
+      <div className="relative min-w-0 px-1 py-0.5">
         <MessageAuthorHeading>T3 Code</MessageAuthorHeading>
         <div
-          className={cn(
-            "relative w-fit max-w-full",
-            messageText &&
-              "rounded-2xl bg-card px-4 py-2.5 text-card-foreground inset-ring inset-ring-foreground/7 light:bg-foreground/5 light:text-foreground",
-          )}
           data-thread-find-text="true"
           ref={readAloudHighlightRoot(readAloudId)}
           onMouseMove={(event) => hoverReadAloudWord(readAloudId, event.nativeEvent)}
@@ -73,23 +66,6 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
               void reading.then(() => toastReadAloudError(readAloudId, gt`Could not read aloud`));
           }}
         >
-          {messageText ? (
-            <span
-              aria-hidden="true"
-              className="absolute -start-10 bottom-1 hidden size-7 items-center justify-center rounded-full bg-card text-card-foreground inset-ring inset-ring-foreground/10 sm:@md/response:flex"
-            >
-              {provider ? (
-                <ProviderInstanceIcon
-                  driverKind={provider.driverKind}
-                  displayName={provider.displayName}
-                  acpRegistryIconUrl={provider.acpRegistryIconUrl}
-                  iconClassName="size-4.5"
-                />
-              ) : (
-                <SquareTerminalIcon className="size-4" />
-              )}
-            </span>
-          ) : null}
           <AssistantCitationSource
             messageId={row.message.id}
             {...(ctx.threadRef ? { threadRef: ctx.threadRef } : {})}

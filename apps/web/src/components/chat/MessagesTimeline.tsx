@@ -31,7 +31,6 @@ import {
   type EnvironmentId,
   type MessageId,
   type OrchestrationV2TurnItem,
-  ProviderDriverKind,
   type RunAttemptId,
   type RunId,
   ThreadId,
@@ -193,8 +192,7 @@ import { ThreadActivityAnnouncer } from "./ThreadActivityAnnouncer";
 import { useStableHandoffRuns, useIncrementalTimelineRows, useStableRows } from "./useTimelineRows";
 import { useClientSettings } from "../../hooks/useSettings";
 import { useAtomValue } from "@effect/atom-react";
-import { providersIgnoringCheckedAtAtom, serverEnvironment } from "../../state/server";
-import { deriveProviderInstanceEntries } from "../../providerInstances";
+import { serverEnvironment } from "../../state/server";
 
 function timelineListStateFor(identity: string): {
   readonly identity: string;
@@ -244,9 +242,7 @@ function TimelineListFooter({
       <div ref={contentRef}>{children}</div>
       <div className="relative min-h-4 overflow-clip">
         {status === null ? null : (
-          <div className="messages-timeline-row-frame pointer-events-none absolute inset-x-0 top-0">
-            {status}
-          </div>
+          <div className="pointer-events-none absolute inset-x-0 top-0">{status}</div>
         )}
         <div aria-hidden style={{ height: composerInset }} />
         <div aria-hidden className="h-3 sm:h-4" />
@@ -894,19 +890,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
   );
   // Run status/timestamps change per stream event; keep them out of shared row context.
   const runs = useStableHandoffRuns(runsProp);
-  const providers = useAtomValue(providersIgnoringCheckedAtAtom(activeThreadEnvironmentId));
-  const instances = new Map(
-    deriveProviderInstanceEntries(providers).map((entry) => [entry.instanceId, entry]),
-  );
-  const providerByRun = new Map(
-    runs.map((run) => {
-      const id = run.providerInstanceId;
-      return [
-        run.id,
-        instances.get(id) ?? { driverKind: ProviderDriverKind.make(id), displayName: id },
-      ];
-    }),
-  );
   const minimapItems = deriveTimelineMinimapItems(rows);
   const minimapRowIndices = minimapItems.map((item) => item.rowIndex);
   const restoreRowIndex = restoringThreadPosition
@@ -1562,7 +1545,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
     windowsDrivePaths,
     skills,
     runs,
-    providerByRun,
     activeThreadEnvironmentId,
     onRevertToTurnCount,
     onRunShellCommand,
@@ -1867,13 +1849,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
       >
         <div
           ref={observeLaneWidth}
-          // HTML previews and assistant avatars extend into the chat margin.
-          className={cn(
-            "chat-content-lane",
-            item.kind !== "html-render" &&
-              !(item.kind === "message" && item.message.role === "assistant") &&
-              "overflow-x-clip",
-          )}
+          // An HTML preview can run wider than this lane, which stays the chat column's width.
+          className={cn("chat-content-lane", item.kind !== "html-render" && "overflow-x-clip")}
           data-timeline-root="true"
         >
           <AudioPreviewUnmountContext value={onAudioUnmount}>
@@ -1903,7 +1880,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
         <div ref={observeLaneWidth} className="chat-content-lane h-0" />
       </div>
       {gapControls(null)}
-      {footer != null && <div className="messages-timeline-row-frame">{footer}</div>}
+      {footer}
       {unmatchedPendingApprovals.length > 0 ? (
         <TimelineRowCtx value={sharedState}>
           <div className="messages-timeline-row-frame">
