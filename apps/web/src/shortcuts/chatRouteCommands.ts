@@ -174,12 +174,9 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
         const hasEnvironmentFilter = excludedEnvironmentIds.size > 0;
         const scopedProjectRef = resolveScopedNewThreadProjectRef({
           shiftKey: false,
-          scopedProjectGroups:
-            hasEnvironmentFilter && visibleGroups.length === 1
-              ? visibleGroups
-              : settings.boringSidebarEnabled
-                ? []
-                : visibleGroups.filter((group) => scopeKeys.includes(group.projectKey)),
+          scopedProjectGroups: pickableProjectGroups(groups).filter((group) =>
+            scopeKeys.includes(group.projectKey),
+          ),
           viewed: activeThread ?? activeDraftThread,
         });
         if (scopedProjectRef) {

@@ -41,6 +41,7 @@ import { getLocalStorageItem } from "../../hooks/useLocalStorage";
 import { useSupportsMultiplePullRequests } from "../../hooks/useSupportsMultiplePullRequests";
 import { useSidebarProjectGroups } from "../../hooks/useSidebarProjectGroups";
 import {
+  PROJECT_RAIL_WIDTH_REM,
   resolveInitialThreadSidebarWidth,
   THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
 } from "../threadSidebarWidth";
@@ -638,12 +639,17 @@ const EMPTY_PROVIDER_ENTRIES = new Map<string, never>();
 const PREVIEW_MIN_WIDTH = 13 * 16;
 
 function readSidebarWidth() {
+  const railWidth =
+    PROJECT_RAIL_WIDTH_REM * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
   try {
-    return resolveInitialThreadSidebarWidth(
-      getLocalStorageItem(THREAD_SIDEBAR_WIDTH_STORAGE_KEY, Schema.Finite),
+    return Math.max(
+      PREVIEW_MIN_WIDTH,
+      resolveInitialThreadSidebarWidth(
+        getLocalStorageItem(THREAD_SIDEBAR_WIDTH_STORAGE_KEY, Schema.Finite),
+      ) - railWidth,
     );
   } catch {
-    return resolveInitialThreadSidebarWidth(null);
+    return Math.max(PREVIEW_MIN_WIDTH, resolveInitialThreadSidebarWidth(null) - railWidth);
   }
 }
 

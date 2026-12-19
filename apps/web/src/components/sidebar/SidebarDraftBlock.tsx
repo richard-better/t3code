@@ -359,6 +359,7 @@ export const SidebarDraftBlock = memo(function SidebarDraftBlock(props: {
   routeDraftComposer: ComposerThreadDraftState | null;
   terminalLabels: ReadonlyMap<string, string>;
   jumpLabelByDraftId: ReadonlyMap<DraftId, string> | null;
+  hideProject?: boolean;
   projectByKey: ReadonlyMap<string, EnvironmentProject>;
   projectIconFallbacksByKey?: ReadonlyMap<string, ReadonlyArray<EnvironmentProject>>;
   projectDisplayNameByKey: ReadonlyMap<string, string>;
@@ -408,15 +409,14 @@ export const SidebarDraftBlock = memo(function SidebarDraftBlock(props: {
             key={draftId}
             draftId={draftId}
             composer={composer}
-            fallbackLabel={
-              draftTerminalLabel(session, props.terminalLabels) ??
-              (pendingOwners.has(draftId) ? gt`API key` : null)
-            }
-            project={props.projectByKey.get(projectKey) ?? null}
+            terminalLabel={draftTerminalLabel(session, props.terminalLabels)}
+            project={props.hideProject ? null : (props.projectByKey.get(projectKey) ?? null)}
             projectIconFallbacks={
               props.projectIconFallbacksByKey?.get(projectKey) ?? EMPTY_PROJECTS
             }
-            projectDisplayName={props.projectDisplayNameByKey.get(projectKey) ?? null}
+            projectDisplayName={
+              props.hideProject ? null : (props.projectDisplayNameByKey.get(projectKey) ?? null)
+            }
             isActive={draftId === props.routeDraftId}
             jumpLabel={props.jumpLabelByDraftId?.get(draftId) ?? null}
             cardHeight={cardHeight}

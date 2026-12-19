@@ -150,6 +150,17 @@ describe("sidebar header new thread", () => {
     if (scenario.picker) {
       expect(openCommandPalette).toHaveBeenCalledExactlyOnceWith({ open: "new-thread-in" });
       expect(startThread).not.toHaveBeenCalled();
+      const previousScope = useUiStateStore.getState().sidebarProjectScopeKeys;
+      stack.defer(() => useUiStateStore.getState().setSidebarProjectScopeKeys(previousScope));
+      const rail = screen.getByRole("navigation", { name: "Projects" });
+      await userEvent.click(rail.getByRole("button", { name: "idle", exact: true }));
+      await userEvent.click(screen.getByRole("button", { name: "New thread", exact: true }));
+      expect(startThread).toHaveBeenCalledExactlyOnceWith({
+        environmentId: projects[1]!.environmentId,
+        projectId: projects[1]!.id,
+      });
+      await userEvent.click(rail.getByRole("button", { name: "All projects" }));
+      expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([]);
     } else {
       expect(openCommandPalette).not.toHaveBeenCalled();
       expect(startThread).toHaveBeenCalledExactlyOnceWith(currentProjectRef);
@@ -1433,8 +1444,8 @@ describe("sidebar thread card layout", () => {
     });
     await using screen = await render(
       <SidebarProvider>
-        {/* The app sidebar's width, so crowded lines have to fit it. */}
-        <div className="flex w-64 min-w-0 flex-col overflow-hidden">
+        {/* The default thread column plus the project rail. */}
+        <div className="flex w-78 min-w-0 flex-col overflow-hidden">
           <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
         </div>
       </SidebarProvider>,

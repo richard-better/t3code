@@ -53,8 +53,10 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
+  projectName,
 }: {
   isElectron: boolean;
+  projectName?: string | undefined;
 }) {
   const stageLabel = useEnvironmentStageLabel();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
@@ -87,6 +89,14 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
             </div>
           ) : null}
         </div>
+        {projectName ? (
+          <span
+            className="min-w-0 flex-1 truncate text-sm font-medium text-sidebar-foreground"
+            dir="auto"
+          >
+            {projectName}
+          </span>
+        ) : null}
         {pillLabel ? (
           <div className="ml-1 flex h-7 items-center">
             <Badge data-environment-identification="pill" size="sm" variant="secondary">

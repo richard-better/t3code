@@ -195,7 +195,7 @@ import {
   resolveThreadRouteTarget,
 } from "../threadRoutes";
 import type { SidebarThreadSummary } from "../types";
-import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
+import { resolveSidebarRowLayout, singleProjectRowLayout } from "./sidebar/sidebarRowLayout";
 import { cn } from "~/lib/utils";
 import {
   buildDraftActionMenuItems,
@@ -278,6 +278,7 @@ import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
+import { SidebarProjectRail } from "./sidebar/SidebarProjectRail";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
   composerDraftHasUserContent,
@@ -1361,7 +1362,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const stayOnRouteThread = (threadKey: string) =>
     setDepartingThreadKey((current) => (current === threadKey ? null : current));
   const showProjectEnvironments = projectGroupsSpanEnvironments(projectGroups);
-  const rowLayout = resolveSidebarRowLayout(storedRowLayout);
+  const scopedProjectGroups = revealWidensScope ? [] : chosenProjectGroups;
+  const singleProject = scopedProjectGroups.length === 1;
+  const layout = resolveSidebarRowLayout(storedRowLayout);
+  const rowLayout = singleProject ? singleProjectRowLayout(layout) : layout;
   const scopedProjectRefs = scopedProjectGroups.flatMap((project) => project.memberProjectRefs);
   const searchEnvironmentLabels =
     environmentLabelById.size > 1
@@ -3753,13 +3757,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const handleNewThreadClick = (event?: ReactMouseEvent) => {
     const scopedProjectRef = resolveScopedNewThreadProjectRef({
       shiftKey: event?.shiftKey ?? false,
-      scopedProjectGroups:
-        hasEnvironmentFilter && scopeGroups.length === 1
-          ? scopeGroups
-          : boringSidebarEnabled
-            ? []
-            : scopedProjectGroups,
-      viewed,
+      scopedProjectGroups,
+      viewed: newThreadContext.activeThread ?? newThreadContext.activeDraftThread,
     });
     if (scopedProjectRef) {
       if (isMobile) setOpenMobile(false);
@@ -3787,9 +3786,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     shortcutLabelForCommand(keybindings, "chat.new") ??
     (canReuseCurrentProject ? shortcutLabelForCommand(keybindings, "chat.newLocal") : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
-  return (
-    <SidebarFolderDrop>
-      <SidebarChromeHeader isElectron={isElectron} />
+  const threadList = (
+    <>
       <SidebarContent
         ref={sidebarContentRef}
         className={cn(
@@ -3940,6 +3938,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     const isHighlighted = activeSearchResultIndex === index;
                     return (
                       <SidebarSearchResultRow
+                        hideProject={singleProject}
                         isSettled={settledThreadKeys.has(threadKey)}
                         key={threadKey}
                         thread={thread}
@@ -4130,6 +4129,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             : "slim";
                       return (
                         <MemoSortableThreadRow
+                          hideProject={singleProject}
                           key={threadKey}
                           sortableId={threadKey}
                           contextDrag={isContextDrag}
@@ -4243,6 +4243,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       isContextDrag || draggedOutline ? null : (dragState?.activeSection ?? null);
                     const items: ReactNode[] = [
                       <SidebarDraftBlock
+                        hideProject={singleProject}
                         key="draft-sessions"
                         draftIds={draftIds}
                         routeDraftComposer={routeDraftComposer}
@@ -4566,6 +4567,25 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         </SidebarGroup>
       </SidebarContent>
       <SidebarChromeFooter isElectron={isElectron} />
+    </>
+  );
+  return (
+    <SidebarFolderDrop>
+      <SidebarChromeHeader
+        isElectron={isElectron}
+        projectName={singleProject ? scopedProjectGroups[0]?.displayName : undefined}
+      />
+      <div className="flex min-h-0 flex-1">
+        {scopeGroups.length > 0 && (
+          <SidebarProjectRail
+            scopeGroups={scopeGroups}
+            projectScopeKeys={projectScopeKeys}
+            onSetProjectScopeKeys={setProjectScopeKeys}
+            onOpenAddProject={openAddProjectCommandPalette}
+          />
+        )}
+        <div className="flex min-w-0 flex-1 flex-col">{threadList}</div>
+      </div>
     </SidebarFolderDrop>
   );
 }

@@ -1,4 +1,4 @@
-import type { SidebarRowToken } from "@t3tools/client-runtime/thread-row-layout";
+import type { SidebarRowLayout, SidebarRowToken } from "@t3tools/client-runtime/thread-row-layout";
 
 export * from "@t3tools/client-runtime/thread-row-layout";
 
@@ -25,4 +25,20 @@ export function sidebarRowItemFlexClassName(token: SidebarRowToken, titleStretch
     default:
       return "shrink-0";
   }
+}
+
+export function singleProjectRowLayout(layout: SidebarRowLayout): SidebarRowLayout {
+  const withoutProject = (tokens: readonly SidebarRowToken[]) =>
+    tokens.filter(({ id }) => id !== "projectIcon" && id !== "projectName");
+  const top = withoutProject(layout.top);
+  const middle = withoutProject(layout.middle);
+  const promoteTitle =
+    top.every(({ id }) => id === "spacer" || id === "time") &&
+    middle.some(({ id }) => id === "title");
+  return {
+    ...layout,
+    top: promoteTitle ? [...middle, ...top.filter(({ id }) => id === "time")] : top,
+    middle: promoteTitle ? [] : middle,
+    bottom: withoutProject(layout.bottom),
+  };
 }
