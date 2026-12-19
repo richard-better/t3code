@@ -2524,14 +2524,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         event.activatorEvent instanceof PointerEvent ? event.activatorEvent.clientY : null,
     });
   };
+  const idleCount = pinnedThreads.length + activeThreads.length;
   const hasProjectFolders = projectFolders !== null && projectFolders.length > 0;
   // Subscribe to draft content only when an otherwise empty sidebar could toggle its empty state.
   const canShowEmptyState =
     showThreadList &&
     draftIds.length === 0 &&
     !hasProjectFolders &&
-    pinnedThreads.length + activeThreads.length + workingThreads.length + snoozedThreads.length ===
-      0 &&
+    idleCount + workingThreads.length + snoozedThreads.length === 0 &&
     (settledCount === 0 || scopedProjectGroups.length > 0);
   const showEmptyState = useComposerDraftStore(
     (store) =>
@@ -4436,11 +4436,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               marker="pinned-header"
                               label={gt({ context: "sidebar section" })`Pinned`}
                               visible={from !== null}
-                              {...(workingThreads.length > 0
+                              {...(workingThreads.length > 0 && idleCount > 0
                                 ? {
                                     heading: {
-                                      label: gt({ context: "sidebar section" })`Done`,
-                                      count: pinnedThreads.length + activeThreads.length,
+                                      label: gt`Idle`,
+                                      count: idleCount,
                                     },
                                   }
                                 : {})}
