@@ -1843,8 +1843,14 @@ const ConversationTimeline = memo(function ConversationTimeline({
         onEndedCapture={(event) => onAudioPlaybackChange(item.id, event)}
       >
         <div
-          // An HTML preview can run wider than this lane, which stays the chat column's width.
-          className={cn("chat-content-lane", item.kind !== "html-render" && "overflow-x-clip")}
+          ref={observeLaneWidth}
+          // HTML previews and assistant avatars extend into the chat margin.
+          className={cn(
+            "chat-content-lane",
+            item.kind !== "html-render" &&
+              !(item.kind === "message" && item.message.role === "assistant") &&
+              "overflow-x-clip",
+          )}
           data-timeline-root="true"
         >
           <AudioPreviewUnmountContext value={onAudioUnmount}>

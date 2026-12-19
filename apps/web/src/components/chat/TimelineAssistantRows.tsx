@@ -58,8 +58,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
         <div
           className={cn(
             "relative w-fit max-w-full",
-            messageText &&
-              "@md/response:ms-10 @md/response:max-w-[calc(100%-2.5rem)] rounded-2xl bg-card px-4 py-2.5 text-card-foreground",
+            messageText && "rounded-2xl bg-card px-4 py-2.5 text-card-foreground",
           )}
           data-thread-find-text="true"
           ref={readAloudHighlightRoot(readAloudId)}
@@ -74,7 +73,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
           {messageText ? (
             <span
               aria-hidden="true"
-              className="absolute -start-10 bottom-1 hidden size-7 items-center justify-center rounded-full bg-primary text-primary-foreground @md/response:flex"
+              className="absolute -start-10 bottom-1 hidden size-7 items-center justify-center rounded-full bg-primary text-primary-foreground sm:@md/response:flex"
             >
               <SquareTerminalIcon className="size-4" />
             </span>

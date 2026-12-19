@@ -1161,7 +1161,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
 
   .messages-timeline-row-frame {
-    padding-inline: 0;
+    padding-inline-start: var(--avatar-gutter, 0px);
   }
 
   .settings-slider {
@@ -2982,8 +2982,11 @@ code {
       padding-inline-end: calc(env(safe-area-inset-right) + 3rem + var(--chat-lane-inset-end, 0px));
     }
     [data-chat-canvas] .messages-timeline-scroll {
+      /* LegendList clips each row to its box. Keep the avatar gutter inside that box. */
+      --avatar-gutter: min(2.5rem, 3rem - var(--chat-timeline-gutter, 0px));
       padding-inline-start: calc(
-        3rem + var(--chat-lane-inset-start, 0px) - var(--chat-timeline-gutter, 0px)
+        3rem + var(--chat-lane-inset-start, 0px) - var(--chat-timeline-gutter, 0px) -
+          var(--avatar-gutter)
       );
       padding-inline-end: calc(
         3rem + var(--chat-lane-inset-end, 0px) - var(--chat-timeline-gutter, 0px)
