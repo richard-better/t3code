@@ -45,6 +45,7 @@ import {
 import {
   createMemoizedSettledThreadSorter,
   deriveThreadListShelves,
+  filterVisibleThreadListThreads,
   partitionThreadList,
   PROJECT_FOLDER_PREVIEW_COUNT,
   resolveOlderSettledScopes,
@@ -1482,6 +1483,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   );
 
   const {
+    visibleThreads,
     pinnedThreads,
     draggableThreadKeys,
     activeThreads,
@@ -1537,6 +1539,22 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     keepEmptyFolders: (group) =>
       scopedProjectGroups.length > 0 || (group.pinned && !group.archived),
   });
+
+  const railThreads =
+    scopedProjectKeys === null
+      ? visibleThreads
+      : filterVisibleThreadListThreads(listedThreads, { delegatedUnderParent });
+  const unsettledProjects = new Set<string>();
+  for (const thread of railThreads) {
+    if (thread.settledOverride !== "settled") {
+      unsettledProjects.add(`${thread.environmentId}:${thread.projectId}`);
+    }
+  }
+  const railGroups = scopeGroups.filter((group) =>
+    group.memberProjectRefs.some((ref) =>
+      unsettledProjects.has(`${ref.environmentId}:${ref.projectId}`),
+    ),
+  );
 
   const setThreadGroups = useSetThreadGroups();
   const { outlines, groupOutlines, groupOutlinesByGroup, toggleGroup, orderedThreadKeys } =
@@ -4578,7 +4596,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       <div className="flex min-h-0 flex-1">
         {scopeGroups.length > 0 && (
           <SidebarProjectRail
-            scopeGroups={scopeGroups}
+            scopeGroups={railGroups}
             projectScopeKeys={projectScopeKeys}
             onSetProjectScopeKeys={setProjectScopeKeys}
             onOpenAddProject={openAddProjectCommandPalette}

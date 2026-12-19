@@ -120,7 +120,13 @@ describe("sidebar header new thread", () => {
       ...DEFAULT_CLIENT_SETTINGS,
       boringSidebarEnabled: scenario.mode === "boring",
     });
-    const projects = [project("active"), project("idle")].slice(0, scenario.count);
+    const projects = [project("active"), project("other")].slice(0, scenario.count);
+    const first = threadShell(projects[0]!.id, 0);
+    vi.mocked(useQuietThreadShells).mockReturnValue([
+      { ...first, settledOverride: "settled", settledAt: first.createdAt },
+      ...projects.slice(1).map((entry, index) => threadShell(entry.id, index + 1)),
+    ]);
+    stack.defer(() => vi.mocked(useQuietThreadShells).mockReset());
     const currentProjectRef = {
       environmentId: projects[0]!.environmentId,
       projectId: projects[0]!.id,
@@ -153,7 +159,10 @@ describe("sidebar header new thread", () => {
       const previousScope = useUiStateStore.getState().sidebarProjectScopeKeys;
       stack.defer(() => useUiStateStore.getState().setSidebarProjectScopeKeys(previousScope));
       const rail = screen.getByRole("navigation", { name: "Projects" });
-      await userEvent.click(rail.getByRole("button", { name: "idle", exact: true }));
+      await expect
+        .element(rail.getByRole("button", { name: "active", exact: true }))
+        .not.toBeInTheDocument();
+      await userEvent.click(rail.getByRole("button", { name: "other", exact: true }));
       await userEvent.click(screen.getByRole("button", { name: "New thread", exact: true }));
       expect(startThread).toHaveBeenCalledExactlyOnceWith({
         environmentId: projects[1]!.environmentId,
