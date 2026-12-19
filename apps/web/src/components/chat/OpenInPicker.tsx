@@ -1,4 +1,4 @@
-import { useAtomValue } from "@effect/atom-react";
+import { FinderIcon, Zed } from "../Icons";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -17,11 +17,22 @@ import {
   useRemoteOpenHint,
   useRemoteOpenState,
 } from "../../remoteOpen";
-import { environmentCatalog } from "../../connection/catalog";
-import { ChevronDownIcon, SquareArrowOutUpRightIcon } from "lucide-react";
+import { useEnvironment } from "../../state/environments";
+import { ChevronDownIcon, GitForkIcon, SquareArrowOutUpRightIcon } from "lucide-react";
 
 import { Group, GroupSeparator } from "../ui/group";
-import { Menu, MenuItem, MenuItemLabel, MenuPopup, MenuShortcut, MenuTrigger } from "../ui/menu";
+import {
+  Menu,
+  MenuItem,
+  MenuItemLabel,
+  MenuPopup,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSub,
+  MenuSubTrigger,
+  MenuSubPopup,
+  MenuTrigger,
+} from "../ui/menu";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { type EditorIconOption, editorIconOptions } from "../editorIcons";
 import { useShiftHeld } from "~/shortcutModifierState";
@@ -66,6 +77,9 @@ export const OpenInPicker = memo(function OpenInPicker({
   availableEditors,
   openInCwd,
   openInCwdIsFile = false,
+  localMac = false,
+  onOpenInFork,
+  presentation = "toolbar",
   compact = false,
   enableShortcut = true,
   displayMode = "toolbar",
@@ -76,6 +90,9 @@ export const OpenInPicker = memo(function OpenInPicker({
   availableEditors: ReadonlyArray<EditorId>;
   openInCwd: string | null;
   openInCwdIsFile?: boolean;
+  localMac?: boolean;
+  onOpenInFork?: (() => void) | undefined;
+  presentation?: "toolbar" | "menu";
   compact?: boolean;
   enableShortcut?: boolean;
   displayMode?: "toolbar" | "panel";
@@ -164,22 +181,46 @@ export const OpenInPicker = memo(function OpenInPicker({
           : gt`Open from a computer to edit on this machine`
         : null;
 
+  const pinnedApps =
+    localMac && isPanel && remote.mode === "local-exec"
+      ? [
+          { name: "Zed", Icon: Zed, open: () => void openInEditor("zed") },
+          { name: "Fork", Icon: GitForkIcon, open: onOpenInFork },
+          { name: "Finder", Icon: FinderIcon, open: () => void openInEditor("file-manager") },
+        ]
+      : [];
+  const otherOptions = pinnedApps.length
+    ? options.filter(({ value }) => value !== "zed" && value !== "file-manager")
+    : options;
   const editorItems = (
     <>
       {unavailableReason !== null ? (
         <MenuItem disabled>{unavailableReason}</MenuItem>
       ) : (
         <>
-          {options.length === 0 && (
-            <MenuItem disabled>
+          {pinnedApps.map(({ name, Icon, open }) => (
+            <MenuItem key={name} disabled={!openInCwd || !canOpenEditor || !open} onClick={open}>
+              <Icon aria-hidden="true" />
+              <MenuItemLabel>{name}</MenuItemLabel>
+            </MenuItem>
+          ))}
+          {pinnedApps.length > 0 && otherOptions.length > 0 && <MenuSeparator />}
+          {options.length === 0 && !pinnedApps.length && (
+            <MenuItem density={presentation === "menu" ? "touch" : "default"} disabled>
               <T>No installed editors found</T>
             </MenuItem>
           )}
-          {options.map(({ label, Icon, value, kind }) => (
+          {otherOptions.map(({ label, Icon, value, kind }) => (
             <MenuItem
               disabled={!openInCwd || !canOpenEditor}
               key={value}
-              onClick={() => setPreferredEditor(value)}
+              onClick={() => {
+                if (presentation === "menu" || pinnedApps.length > 0) {
+                  void openInEditor(value);
+                } else {
+                  setPreferredEditor(value);
+                }
+              }}
             >
               <Icon aria-hidden="true" className={getOpenInIconClass(kind)} />
               <MenuItemLabel>{label}</MenuItemLabel>
@@ -200,7 +241,8 @@ export const OpenInPicker = memo(function OpenInPicker({
     </>
   );
 
-  const primaryControlLabel = compact ? gt`Open file in preferred editor` : primaryLabel;
+  const primaryControlLabel =
+    compact || pinnedApps.length ? gt`Open file in preferred editor` : primaryLabel;
   const primaryControl = (
     <ThreadDetailsControl
       aria-label={primaryControlLabel}
@@ -221,7 +263,7 @@ export const OpenInPicker = memo(function OpenInPicker({
         });
       }}
     >
-      {primaryOption?.Icon ? (
+      {pinnedApps.length ? null : primaryOption?.Icon ? (
         <primaryOption.Icon
           aria-hidden="true"
           className={cn(
@@ -243,7 +285,9 @@ export const OpenInPicker = memo(function OpenInPicker({
           isPanel && cn("not-sr-only ml-0 min-w-0 truncate", THREAD_DETAILS_PANEL_LABEL_CLASS),
         )}
       >
-        {primaryLabel}
+        {pinnedApps.length
+          ? gt({ context: "verb, opens the project in the preferred editor" })`Open`
+          : primaryLabel}
       </span>
     </ThreadDetailsControl>
   );
@@ -262,7 +306,34 @@ export const OpenInPicker = memo(function OpenInPicker({
         ? { className: THREAD_DETAILS_PANEL_SPLIT_GROUP_CLASS, ref: panelAnchorRef }
         : {})}
     >
-      <SharedTooltipTrigger render={primaryControl} label={primaryControlLabel} />
+      <SharedTooltipTrigger
+        render={primaryControl}
+        label={pinnedApps.length ? primaryLabel : primaryControlLabel}
+      />
+      {pinnedApps.length > 0 && (
+        <div className="flex items-center pe-1">
+          {pinnedApps.map(({ name, Icon, open }) => {
+            const label = gt`Open in ${{ editor: name }}`;
+            return (
+              <SharedTooltipTrigger
+                key={name}
+                label={label}
+                render={
+                  <ThreadDetailsControl
+                    part="icon"
+                    className="size-8 sm:size-8"
+                    aria-label={label}
+                    disabled={!openInCwd || !canOpenEditor || !open}
+                    onClick={open}
+                  >
+                    <Icon aria-hidden="true" className="size-4" />
+                  </ThreadDetailsControl>
+                }
+              />
+            );
+          })}
+        </div>
+      )}
       {isPanel ? (
         <span aria-hidden="true" className={THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS} />
       ) : (

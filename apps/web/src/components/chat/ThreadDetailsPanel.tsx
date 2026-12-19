@@ -73,6 +73,8 @@ interface ThreadDetailsPanelProps extends Pick<
   keybindings: ResolvedKeybindingsConfig;
   availableEditors: ReadonlyArray<EditorId>;
   showOpenInPicker: boolean;
+  localMac?: boolean;
+  onOpenInFork?: (() => void) | undefined;
   openInShortcutEnabled: boolean;
   gitCwd: string | null;
   workspaceMutationId: string | null;
@@ -244,6 +246,8 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               environmentId={props.environmentId}
               availableEditors={props.availableEditors}
               openInCwd={props.gitCwd}
+              localMac={props.localMac === true}
+              onOpenInFork={offersGit && folderIsRepo ? props.onOpenInFork : undefined}
               enableShortcut={props.openInShortcutEnabled}
               displayMode="panel"
             />

@@ -4848,6 +4848,27 @@ export default function ChatView(props: ChatViewProps) {
                   keybindings={keybindings}
                   availableEditors={availableEditors}
                   showOpenInPicker={showOpenInPicker}
+                  localMac={
+                    openInEnvironmentId === localEnvironmentId &&
+                    serverConfig?.environment.platform.os === "darwin"
+                  }
+                  onOpenInFork={
+                    canOperateTerminal
+                      ? () => {
+                          // The installed desktop server only accepts its own editor IDs.
+                          void runProjectScriptStable(
+                            {
+                              id: "open-in-fork",
+                              name: "Fork",
+                              command: "exec /usr/bin/open -a Fork .",
+                              icon: "play",
+                              runOnWorktreeCreate: false,
+                            },
+                            { preferNewTerminal: true, rememberAsLastInvoked: false },
+                          );
+                        }
+                      : undefined
+                  }
                   openInShortcutEnabled={
                     !(
                       rightPanelOpen &&

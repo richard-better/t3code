@@ -110,6 +110,7 @@ async function setup() {
   const _openFavorite = { [Symbol.dispose]: registerOpenFavoriteEditorCommand() };
   stack.use(_openFavorite);
   const screen = stack.use(await renderUi(null));
+  const openInFork = vi.fn();
   async function renderPicker(
     availableEditors: readonly EditorId[] = editors,
     panel = false,
@@ -123,6 +124,8 @@ async function setup() {
           openFavoriteEditorShortcutLabel={null}
           availableEditors={availableEditors}
           openInCwd={openInCwd}
+          localMac={panel}
+          onOpenInFork={panel ? openInFork : undefined}
           fileManagerAction={fileManagerAction}
           displayMode={panel ? "panel" : "toolbar"}
           compact={!panel}
@@ -171,6 +174,7 @@ async function setup() {
   const environment = stack.move();
   return {
     screen,
+    openInFork,
     renderPicker,
     byLabel,
     primaryButton,
@@ -183,6 +187,37 @@ async function setup() {
 }
 
 describe("host editor access", () => {
+  it("keeps local Mac apps visible even before editor discovery", async () => {
+    await using fixture = await setup();
+    state.allowed.add(selected);
+    await fixture.renderPicker([], true);
+    for (const [name, editor] of [
+      ["Zed", "zed"],
+      ["Finder", "file-manager"],
+    ]) {
+      await fixture.click(fixture.byLabel("Open in " + name));
+      expect(state.run).toHaveBeenLastCalledWith({
+        environmentId: selected,
+        input: { cwd: "/work/project", editor, position: {} },
+      });
+    }
+    await fixture.click(fixture.byLabel("Choose editor"));
+    expect(fixture.menuItems().map((item) => item.textContent)).toEqual(["Zed", "Fork", "Finder"]);
+  });
+  it("opens Fork directly without replacing the preferred editor", async () => {
+    await using fixture = await setup();
+    state.allowed.add(selected);
+    await fixture.renderPicker(editors, true);
+    await fixture.click(fixture.byLabel("Open in Fork"));
+    expect(fixture.openInFork).toHaveBeenCalledOnce();
+    fixture.openInFork.mockClear();
+    await fixture.click(fixture.byLabel("Choose editor"));
+    await fixture.screen.getByRole("menuitem", { name: "Fork" }).click();
+    expect(fixture.openInFork).toHaveBeenCalledOnce();
+    expect(state.setPreferred).not.toHaveBeenCalled();
+    expect(state.run).not.toHaveBeenCalled();
+  });
+
   it("uses the selected grant for both the button and a retained shortcut", async () => {
     await using fixture = await setup();
     const { renderPicker, byLabel, primaryButton, click, pressOpenFavorite } = fixture;
