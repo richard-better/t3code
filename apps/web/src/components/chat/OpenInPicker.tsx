@@ -1,4 +1,4 @@
-import { FinderIcon, Zed } from "../Icons";
+import { FinderIcon, ForkAppIcon, Zed } from "../Icons";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -18,7 +18,7 @@ import {
   useRemoteOpenState,
 } from "../../remoteOpen";
 import { useEnvironment } from "../../state/environments";
-import { ChevronDownIcon, GitForkIcon, SquareArrowOutUpRightIcon } from "lucide-react";
+import { ChevronDownIcon, SquareArrowOutUpRightIcon } from "lucide-react";
 
 import { Group, GroupSeparator } from "../ui/group";
 import {
@@ -185,7 +185,7 @@ export const OpenInPicker = memo(function OpenInPicker({
     localMac && displayMode !== "toolbar" && remote.mode === "local-exec"
       ? [
           { name: "Zed", Icon: Zed, open: () => void openInEditor("zed") },
-          { name: "Fork", Icon: GitForkIcon, open: onOpenInFork },
+          { name: "Fork", Icon: ForkAppIcon, open: onOpenInFork },
           { name: "Finder", Icon: FinderIcon, open: () => void openInEditor("file-manager") },
         ]
       : [];

@@ -12,6 +12,35 @@ export const UltrafastIcon: Icon = (props) => (
   </svg>
 );
 
+export const ForkAppIcon: Icon = (props) => {
+  const id = useId();
+  return (
+    <svg viewBox="0 0 24 24" fill="none" {...props}>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#20CFFB" />
+          <stop offset="1" stopColor="#007CB5" />
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="22" height="22" rx="5.5" fill={`url(#${id})`} />
+      <rect
+        x="2"
+        y="2"
+        width="20"
+        height="20"
+        rx="4.5"
+        stroke="white"
+        strokeOpacity=".25"
+        strokeWidth=".5"
+      />
+      <path
+        fill="white"
+        d="M10.2 23v-1.6c0-2.4-2.3-1.8-2.3-5.3L8.7 4a.4.4 0 0 1 .8 0v10.8a.55.55 0 0 0 1.1 0L10.7 4a.4.4 0 0 1 .8 0v10.8a.5.5 0 0 0 1 0V4a.4.4 0 0 1 .8 0l.1 10.8a.55.55 0 0 0 1.1 0V4a.4.4 0 0 1 .8 0l.8 12.1c0 3.5-2.3 2.9-2.3 5.3V23Z"
+      />
+    </svg>
+  );
+};
+
 export const FinderIcon: Icon = (props) => (
   <svg viewBox="0 0 24 24" fill="none" {...props}>
     <rect x="2" y="2" width="20" height="20" rx="4" fill="#36A9F5" />
