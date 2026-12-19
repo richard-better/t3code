@@ -200,13 +200,7 @@ export const OpenInPicker = memo(function OpenInPicker({
     </>
   );
 
-  const primaryControlLabel = !compact
-    ? primaryLabel
-    : openInCwdIsFile
-      ? gt`Open file in preferred editor`
-      : primaryOption
-        ? gt`Open in ${{ editor: primaryOption.label }}`
-        : gt`Open in editor`;
+  const primaryControlLabel = compact ? gt`Open file in preferred editor` : primaryLabel;
   const primaryControl = (
     <ThreadDetailsControl
       aria-label={primaryControlLabel}
@@ -305,7 +299,7 @@ export const OpenInPicker = memo(function OpenInPicker({
         <MenuPopup
           align="end"
           {...(isPanel ? { anchor: panelAnchorRef } : {})}
-          className={isPanel ? "w-[max(var(--anchor-width),18rem)]" : undefined}
+          className={isPanel ? "w-(--anchor-width)" : undefined}
         >
           {editorItems}
         </MenuPopup>

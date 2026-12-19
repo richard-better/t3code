@@ -1843,11 +1843,7 @@ function CheckoutGitActionsControl({
                     className={THREAD_DETAILS_PANEL_CHEVRON_CLASS}
                   />
                 </SharedTooltipTrigger>
-                <MenuPopup
-                  align="end"
-                  anchor={panelAnchorRef}
-                  className="w-[max(var(--anchor-width),18rem)]"
-                >
+                <MenuPopup align="end" anchor={panelAnchorRef} className="w-(--anchor-width)">
                   {gitItems}
                 </MenuPopup>
               </Menu>

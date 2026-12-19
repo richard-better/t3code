@@ -126,7 +126,6 @@ async function setup() {
           fileManagerAction={fileManagerAction}
           displayMode={panel ? "panel" : "toolbar"}
           compact={!panel}
-          openInCwdIsFile={!panel}
         />
       );
       await screen.rerender(node);
