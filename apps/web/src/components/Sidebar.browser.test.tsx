@@ -132,7 +132,9 @@ describe("sidebar header new thread", () => {
       projectId: projects[0]!.id,
     };
     const startThread = vi.fn().mockResolvedValue(null);
-    vi.mocked(useProjects).mockReturnValue(projects);
+    vi.mocked(useProjects).mockReturnValue(
+      scenario.picker ? [...projects, { ...project("scratch"), isScratch: true }] : projects,
+    );
     vi.mocked(useHandleNewThread).mockReturnValue({
       activeDraftThread: null,
       activeThread: null,
@@ -162,6 +164,9 @@ describe("sidebar header new thread", () => {
       await expect
         .element(rail.getByRole("button", { name: "active", exact: true }))
         .not.toBeInTheDocument();
+      const scratch = rail.getByRole("button", { name: "No project", exact: true });
+      await userEvent.click(scratch);
+      await expect.element(scratch).toHaveAttribute("aria-pressed", "true");
       await userEvent.click(rail.getByRole("button", { name: "other", exact: true }));
       await userEvent.click(screen.getByRole("button", { name: "New thread", exact: true }));
       expect(startThread).toHaveBeenCalledExactlyOnceWith({

@@ -1,6 +1,6 @@
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import { useGT } from "gt-react";
-import { LayersIcon, PlusIcon } from "lucide-react";
+import { FolderXIcon, LayersIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ProjectFavicon } from "../ProjectFavicon";
@@ -44,6 +44,7 @@ function RailItem({
 }
 
 export function SidebarProjectRail({
+  scratchGroup,
   scopeGroups,
   projectScopeKeys,
   onSetProjectScopeKeys,
@@ -51,7 +52,7 @@ export function SidebarProjectRail({
 }: Pick<
   SidebarProjectScopeMenuProps,
   "scopeGroups" | "projectScopeKeys" | "onSetProjectScopeKeys" | "onOpenAddProject"
->) {
+> & { scratchGroup: SidebarProjectScopeMenuProps["scopeGroups"][number] | undefined }) {
   const gt = useGT();
   return (
     <nav
@@ -65,6 +66,15 @@ export function SidebarProjectRail({
       >
         <LayersIcon className="size-5" />
       </RailItem>
+      {scratchGroup && (
+        <RailItem
+          label={scratchGroup.displayName}
+          selected={projectScopeKeys.includes(scratchGroup.projectKey)}
+          onClick={() => onSetProjectScopeKeys([scratchGroup.projectKey])}
+        >
+          <FolderXIcon className="size-5" />
+        </RailItem>
+      )}
       <div className="h-px w-7 shrink-0 bg-sidebar-border" />
       <div className="flex min-h-0 w-full flex-col gap-1 overflow-y-auto overscroll-contain py-1 [scrollbar-width:none]">
         {scopeGroups.map((group) => (

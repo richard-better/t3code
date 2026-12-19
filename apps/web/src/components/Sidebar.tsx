@@ -1550,10 +1550,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       unsettledProjects.add(`${thread.environmentId}:${thread.projectId}`);
     }
   }
-  const railGroups = scopeGroups.filter((group) =>
-    group.memberProjectRefs.some((ref) =>
-      unsettledProjects.has(`${ref.environmentId}:${ref.projectId}`),
-    ),
+  const scratchGroup = scopeGroups.find((group) => group.isScratch);
+  const railGroups = scopeGroups.filter(
+    (group) =>
+      !group.isScratch &&
+      group.memberProjectRefs.some((ref) =>
+        unsettledProjects.has(`${ref.environmentId}:${ref.projectId}`),
+      ),
   );
 
   const setThreadGroups = useSetThreadGroups();
@@ -4596,6 +4599,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       <div className="flex min-h-0 flex-1">
         {scopeGroups.length > 0 && (
           <SidebarProjectRail
+            scratchGroup={scratchGroup}
             scopeGroups={railGroups}
             projectScopeKeys={projectScopeKeys}
             onSetProjectScopeKeys={setProjectScopeKeys}
