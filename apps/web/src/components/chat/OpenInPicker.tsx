@@ -95,7 +95,7 @@ export const OpenInPicker = memo(function OpenInPicker({
   presentation?: "toolbar" | "menu";
   compact?: boolean;
   enableShortcut?: boolean;
-  displayMode?: "toolbar" | "panel";
+  displayMode?: "toolbar" | "panel" | "shortcuts";
   fileManagerAction?: FileManagerAction;
 }) {
   const gt = useGT();
@@ -182,13 +182,36 @@ export const OpenInPicker = memo(function OpenInPicker({
         : null;
 
   const pinnedApps =
-    localMac && isPanel && remote.mode === "local-exec"
+    localMac && displayMode !== "toolbar" && remote.mode === "local-exec"
       ? [
           { name: "Zed", Icon: Zed, open: () => void openInEditor("zed") },
           { name: "Fork", Icon: GitForkIcon, open: onOpenInFork },
           { name: "Finder", Icon: FinderIcon, open: () => void openInEditor("file-manager") },
         ]
       : [];
+  if (displayMode === "shortcuts") {
+    if (!pinnedApps.length) return null;
+    return (
+      <div
+        role="group"
+        aria-label={gt`Open in editor`}
+        className="grid grid-cols-3 gap-1 border-b border-border/65 p-2"
+      >
+        {pinnedApps.map(({ name, Icon, open }) => (
+          <ThreadDetailsControl
+            key={name}
+            part="appShortcut"
+            aria-label={gt`Open in ${{ editor: name }}`}
+            disabled={!openInCwd || !canOpenEditor || !open}
+            onClick={open}
+          >
+            <Icon aria-hidden="true" className="size-4" />
+            <span className="truncate">{name}</span>
+          </ThreadDetailsControl>
+        ))}
+      </div>
+    );
+  }
   const otherOptions = pinnedApps.length
     ? options.filter(({ value }) => value !== "zed" && value !== "file-manager")
     : options;
@@ -241,8 +264,7 @@ export const OpenInPicker = memo(function OpenInPicker({
     </>
   );
 
-  const primaryControlLabel =
-    compact || pinnedApps.length ? gt`Open file in preferred editor` : primaryLabel;
+  const primaryControlLabel = compact ? gt`Open file in preferred editor` : primaryLabel;
   const primaryControl = (
     <ThreadDetailsControl
       aria-label={primaryControlLabel}
@@ -263,7 +285,7 @@ export const OpenInPicker = memo(function OpenInPicker({
         });
       }}
     >
-      {pinnedApps.length ? null : primaryOption?.Icon ? (
+      {primaryOption?.Icon ? (
         <primaryOption.Icon
           aria-hidden="true"
           className={cn(
@@ -285,9 +307,7 @@ export const OpenInPicker = memo(function OpenInPicker({
           isPanel && cn("not-sr-only ml-0 min-w-0 truncate", THREAD_DETAILS_PANEL_LABEL_CLASS),
         )}
       >
-        {pinnedApps.length
-          ? gt({ context: "verb, opens the project in the preferred editor" })`Open`
-          : primaryLabel}
+        {primaryLabel}
       </span>
     </ThreadDetailsControl>
   );
@@ -306,34 +326,7 @@ export const OpenInPicker = memo(function OpenInPicker({
         ? { className: THREAD_DETAILS_PANEL_SPLIT_GROUP_CLASS, ref: panelAnchorRef }
         : {})}
     >
-      <SharedTooltipTrigger
-        render={primaryControl}
-        label={pinnedApps.length ? primaryLabel : primaryControlLabel}
-      />
-      {pinnedApps.length > 0 && (
-        <div className="flex items-center pe-1">
-          {pinnedApps.map(({ name, Icon, open }) => {
-            const label = gt`Open in ${{ editor: name }}`;
-            return (
-              <SharedTooltipTrigger
-                key={name}
-                label={label}
-                render={
-                  <ThreadDetailsControl
-                    part="icon"
-                    className="size-8 sm:size-8"
-                    aria-label={label}
-                    disabled={!openInCwd || !canOpenEditor || !open}
-                    onClick={open}
-                  >
-                    <Icon aria-hidden="true" className="size-4" />
-                  </ThreadDetailsControl>
-                }
-              />
-            );
-          })}
-        </div>
-      )}
+      <SharedTooltipTrigger render={primaryControl} label={primaryControlLabel} />
       {isPanel ? (
         <span aria-hidden="true" className={THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS} />
       ) : (

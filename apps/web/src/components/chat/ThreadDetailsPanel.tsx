@@ -225,6 +225,15 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           // Workspace modes follow the composer's rule, not this folder's own status.
           showGitControls: props.offersWorkspaceModes,
         } satisfies ComponentProps<typeof BranchToolbar>;
+        const openInProps = {
+          keybindings: props.keybindings,
+          environmentId: props.environmentId,
+          availableEditors: props.availableEditors,
+          openInCwd: props.gitCwd,
+          localMac: props.localMac === true,
+          onOpenInFork: offersGit && folderIsRepo ? props.onOpenInFork : undefined,
+          enableShortcut: props.openInShortcutEnabled,
+        };
         const blocks: Record<ThreadDetailsBlockId, ReactNode> = {
           environment: show.environment ? (
             <BranchToolbar
@@ -240,18 +249,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               machineRowHidden={!show.environment}
             />
           ) : null,
-          openIn: show.openIn ? (
-            <OpenInPicker
-              keybindings={props.keybindings}
-              environmentId={props.environmentId}
-              availableEditors={props.availableEditors}
-              openInCwd={props.gitCwd}
-              localMac={props.localMac === true}
-              onOpenInFork={offersGit && folderIsRepo ? props.onOpenInFork : undefined}
-              enableShortcut={props.openInShortcutEnabled}
-              displayMode="panel"
-            />
-          ) : null,
+          openIn: show.openIn ? <OpenInPicker {...openInProps} displayMode="panel" /> : null,
           scripts:
             show.scripts && props.activeProjectScripts ? (
               <ProjectScriptsControl
@@ -351,7 +349,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         return (
           <>
             <div className="group/details-items">
-              <ThreadDetailsBlocks order={order} blocks={blocks} />
+              {show.openIn && props.localMac && (
+                <OpenInPicker {...openInProps} displayMode="shortcuts" />
+              )}
+              <ThreadDetailsBlocks order={order} blocks={blocks} density={density} />
 
               {/* Shown only when no section above has content, so an emptied card can be refilled.
                   `:not(:empty)` instead of `>*` makes WebKit restyle the page for each added icon. */}

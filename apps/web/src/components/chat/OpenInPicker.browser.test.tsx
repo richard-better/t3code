@@ -118,18 +118,22 @@ async function setup() {
   ) {
     await act(async () => {
       for (const listener of state.listeners) listener();
-      const node = (
-        <OpenInPicker
-          environmentId={selected}
-          openFavoriteEditorShortcutLabel={null}
-          availableEditors={availableEditors}
-          openInCwd={openInCwd}
-          localMac={panel}
-          onOpenInFork={panel ? openInFork : undefined}
-          fileManagerAction={fileManagerAction}
-          displayMode={panel ? "panel" : "toolbar"}
-          compact={!panel}
-        />
+      const props = {
+        environmentId: selected,
+        keybindings: DEFAULT_RESOLVED_KEYBINDINGS,
+        availableEditors,
+        openInCwd,
+        localMac: panel,
+        onOpenInFork: panel ? openInFork : undefined,
+        fileManagerAction,
+      };
+      const node = panel ? (
+        <>
+          <OpenInPicker {...props} displayMode="shortcuts" />
+          <OpenInPicker {...props} displayMode="panel" />
+        </>
+      ) : (
+        <OpenInPicker {...props} compact />
       );
       await screen.rerender(node);
     });
