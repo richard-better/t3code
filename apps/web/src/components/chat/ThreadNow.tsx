@@ -35,7 +35,7 @@ export function useThreadNowDisclosure(): ThreadNowDisclosureState {
   return ctx ?? { open: fallbackOpen, setOpen: setFallbackOpen, panelId: fallbackPanelId };
 }
 
-/** A line of thread state for the end of the timeline. */
+/** A line of thread state in the timeline or composer. */
 export interface ThreadNowItem {
   readonly id: string;
   readonly icon: ReactNode;
@@ -53,7 +53,7 @@ const lineClassName = cn(
   "transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none",
 );
 
-/** One line of thread state at the end of the timeline: icon, title, detail, then actions. */
+/** One line of thread state: icon, title, detail, then actions. */
 function ThreadNowLine({
   item,
   announce = false,
@@ -82,8 +82,10 @@ function ThreadNowLine({
       className={cn(
         lineClassName,
         "items-baseline",
-        background && "rounded-2xl bg-foreground/5 px-3 py-2.5 inset-ring inset-ring-foreground/8",
+        background &&
+          "rounded-t-3xl border border-(--chat-composer-contrast-outline) bg-(--chat-composer-glass-surface) px-4 py-2.5",
       )}
+      data-composer-work={background || undefined}
       data-thread-now-line="true"
     >
       <span aria-hidden className="flex size-3.5 shrink-0 self-center items-center justify-center">
@@ -138,24 +140,21 @@ export function ThreadSyncStatus({
   );
 }
 
-/**
- * What the thread is doing now, at the end of the timeline: what needs you, background work,
- * then the goal.
- */
+export function ThreadWork({ work }: { readonly work: ThreadNowItem | null }) {
+  return work ? <ThreadNowLine item={work} background /> : null;
+}
+
 export function ThreadNow({
   attention,
-  work,
   goal,
 }: {
   /** Something that needs you elsewhere, such as a subagent's question. */
   readonly attention: ThreadNowItem | null;
-  readonly work: ThreadNowItem | null;
   readonly goal: ThreadNowItem | null;
 }): ReactNode {
   return (
     <>
       {attention ? <ThreadNowLine item={attention} announce /> : null}
-      {work ? <ThreadNowLine item={work} background /> : null}
       {goal ? <ThreadNowLine item={goal} /> : null}
     </>
   );

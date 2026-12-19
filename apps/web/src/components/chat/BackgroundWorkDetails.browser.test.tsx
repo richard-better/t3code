@@ -33,14 +33,12 @@ vi.mock(import("../../state/orchestration"), async (importOriginal) => {
 
 import { render } from "../../../test/render";
 import { backgroundWorkNowItems } from "./ThreadActivityBanners";
-import { ThreadNow } from "./ThreadNow";
+import { ThreadWork } from "./ThreadNow";
 
 it("offers to open a subagent running in a linked environment", async () => {
   const remoteItemId = TurnItemId.make("subagent-item-1");
   await using screen = await render(
-    <ThreadNow
-      attention={null}
-      goal={null}
+    <ThreadWork
       work={
         backgroundWorkNowItems({
           environmentId: EnvironmentId.make("mac"),
@@ -105,9 +103,7 @@ it("offers to open a subagent running in a linked environment", async () => {
 it("offers Details for a task the line already shows only when the line is cut off", async () => {
   const view = (width: number) => (
     <div style={{ width }}>
-      <ThreadNow
-        attention={null}
-        goal={null}
+      <ThreadWork
         work={
           backgroundWorkNowItems({
             environmentId: EnvironmentId.make("test"),
