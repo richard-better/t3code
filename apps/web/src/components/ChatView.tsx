@@ -4468,22 +4468,6 @@ export default function ChatView(props: ChatViewProps) {
                   : "pointer-events-none absolute inset-x-0 bottom-0 z-20 pt-1.5 sm:pt-2",
               )}
             >
-              {!isDraftHeroState && !embedded ? (
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 32 36"
-                  fill="currentColor"
-                  shapeRendering="crispEdges"
-                  className="absolute end-3 bottom-0 w-[clamp(0px,calc((100%-var(--chat-content-max-width))/2-2rem),8rem)] text-foreground/10"
-                >
-                  <path d="M7 2h3v1H8v2H7v4h1v2h2v1h4v-1h2v1h-1v1h-2v1H7v-1H5v-2H3V5h2V3h2zM21 3h1v2h2v1h-2v2h-1V6h-2V5h2zM28 10h1v1h1v1h-1v1h-1v-1h-1v-1h1zM2 19h1v1h1v1H3v1H2v-1H1v-1h1z" />
-                  <path
-                    fillRule="evenodd"
-                    d="M13 13h1v1h1v1h1v1h6v-1h1v-1h1v-1h1v9h-1v1h-2v2h1v2h1v3h1v3H13v-3h1v-3h1v-2h1v-2h-2v-1h-1zm3 6v2h1v-2zm5 0v2h1v-2z"
-                  />
-                  <path d="M13 31v2H7v-1H5v-1H4v-4h1v-1h3v2H6v2h2v1zM2 33h28v1H2zM5 35h5v1H5zm8 0h14v1H13z" />
-                </svg>
-              ) : null}
               <div ref={draftHeroTransitionGroupRef} className="chat-composer-lane w-full">
                 <div
                   data-chat-composer-stack="true"
