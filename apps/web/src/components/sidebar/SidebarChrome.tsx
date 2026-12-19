@@ -6,7 +6,7 @@ import {
   GiftIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { T, useGT } from "gt-react";
+import { useGT } from "gt-react";
 import { memo } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 
@@ -31,14 +31,7 @@ import {
 } from "../SidebarStageBackdrop";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import {
-  SidebarFooter,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarTrigger,
-  useSidebarMobile,
-} from "../ui/sidebar";
+import { SidebarFooter, SidebarMenu, SidebarTrigger, useSidebarMobile } from "../ui/sidebar";
 import { readPullRequestListPreferences } from "../pullRequest/pullRequestListPreferences";
 import { readIssueListPreferences } from "../issue/issueListPreferences";
 import { IssueGlyph } from "../issue/issuePresentation";
@@ -54,9 +47,11 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
   projectName,
+  children,
 }: {
   isElectron: boolean;
   projectName?: string | undefined;
+  children: ReactNode;
 }) {
   const stageLabel = useEnvironmentStageLabel();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
@@ -105,6 +100,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           </div>
         ) : null}
       </div>
+      {children}
     </div>
   );
 });
@@ -180,21 +176,17 @@ function SidebarUtilityItem({
   onClick: () => void;
 }) {
   return (
-    // Shrinks only when the footer row runs out of room.
-    <SidebarMenuItem className="min-w-0 *:max-w-full">
-      <SharedTooltipTrigger
-        render={
-          <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
-            {icon}
-          </SidebarMenuButton>
-        }
-        label={label}
-      />
-    </SidebarMenuItem>
+    <SharedTooltipTrigger
+      render={<Button size="icon-xl" variant="ghost-muted" aria-label={label} onClick={onClick} />}
+      side="right"
+      label={label}
+    >
+      {icon}
+    </SharedTooltipTrigger>
   );
 }
 
-const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
+export const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
   const gt = useGT();
@@ -229,9 +221,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   };
 
   const handleUsageClick = () => {
-    if (isMobile) {
-      setOpenMobile(false);
-    }
+    closeMobileSidebar();
     void navigate({ to: "/usage" });
   };
 
@@ -246,17 +236,9 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   };
 
   return (
-    // Keep room for undo and updates at the minimum sidebar width.
-    <SidebarMenu className="flex-row items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6">
+    <div className="mt-auto flex shrink-0 flex-col items-center gap-1">
       {isOnUtilityPage ? (
-        <SidebarMenuItem className="min-w-0 flex-1">
-          <SidebarMenuButton onClick={handleBackClick}>
-            <ArrowLeftIcon />
-            <span>
-              <T>Back</T>
-            </span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        <SidebarUtilityItem icon={<ArrowLeftIcon />} label={gt`Back`} onClick={handleBackClick} />
       ) : (
         <>
           <SidebarUtilityItem
@@ -312,10 +294,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           />
         </>
       )}
-      <SidebarThreadUndoNotice />
-      <SidebarHostPressureWarning />
-      <SidebarUpdatePill />
-    </SidebarMenu>
+    </div>
   );
 });
 
@@ -325,14 +304,15 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
   isElectron: boolean;
 }) {
   return (
-    <SidebarFooter className="@container">
-      {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
-      <div className="-mb-1 flex flex-col gap-2 empty:hidden">
-        <SidebarProviderUpdatePill />
-        <SidebarUpdateArchitectureWarning />
-      </div>
-      <div className={cn(isElectron && "drag-region")}>
-        <SidebarUtilityMenu />
+    <SidebarFooter className="@container has-[>div:only-child>ul:empty]:hidden">
+      <SidebarProviderUpdatePill />
+      <SidebarUpdateArchitectureWarning />
+      <div className={cn("has-[ul:empty]:hidden", isElectron && "drag-region")}>
+        <SidebarMenu className="flex-row items-center">
+          <SidebarThreadUndoNotice />
+          <SidebarUpdatePill />
+          <SidebarHostPressureWarning />
+        </SidebarMenu>
       </div>
     </SidebarFooter>
   );

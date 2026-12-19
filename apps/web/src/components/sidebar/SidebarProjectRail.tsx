@@ -6,7 +6,8 @@ import type { ReactNode } from "react";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import type { SidebarProjectScopeMenuProps } from "./SidebarProjectScopeMenu";
+import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
+import { SidebarUtilityMenu } from "./SidebarChrome";
 
 function RailItem({
   label,
@@ -49,10 +50,13 @@ export function SidebarProjectRail({
   projectScopeKeys,
   onSetProjectScopeKeys,
   onOpenAddProject,
-}: Pick<
-  SidebarProjectScopeMenuProps,
-  "scopeGroups" | "projectScopeKeys" | "onSetProjectScopeKeys" | "onOpenAddProject"
-> & { scratchGroup: SidebarProjectScopeMenuProps["scopeGroups"][number] | undefined }) {
+}: {
+  scratchGroup: SidebarProjectSnapshot | undefined;
+  scopeGroups: readonly SidebarProjectSnapshot[];
+  projectScopeKeys: readonly string[];
+  onSetProjectScopeKeys: (keys: readonly string[]) => void;
+  onOpenAddProject: () => void;
+}) {
   const gt = useGT();
   return (
     <nav
@@ -96,6 +100,7 @@ export function SidebarProjectRail({
       <RailItem label={gt`Add project`} onClick={onOpenAddProject}>
         <PlusIcon className="size-5" />
       </RailItem>
+      <SidebarUtilityMenu />
     </nav>
   );
 }
