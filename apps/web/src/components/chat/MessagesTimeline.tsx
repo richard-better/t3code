@@ -2437,20 +2437,28 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
   );
 
   return (
-    <div className="group/timeline-row border-b border-border/60 pb-2 pe-0.5 pt-1">
-      <div className="relative flex items-center gap-1">
-        <WorkDisclosure
-          expanded={row.expanded}
-          loading={loading}
-          onToggle={toggle}
-          agents={row.agents}
-          label={error ? `${row.label} · ${error}` : row.label}
-        />
-        <TimelineRowTimestamp
-          createdAt={row.createdAt}
-          timestampFormat={ctx.timestampFormat}
-          className="ms-auto"
-        />
+    <div className="group/timeline-row py-1.5">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
+        <div className="col-start-2 flex min-w-0 justify-center">
+          <WorkDisclosure
+            expanded={row.expanded}
+            loading={loading}
+            onToggle={toggle}
+            agents={row.agents}
+            label={
+              <>
+                <BotIcon
+                  aria-hidden
+                  className="me-1.5 inline-block size-4 align-text-bottom text-info-foreground"
+                />
+                {error ? `${row.label} · ${error}` : row.label}
+              </>
+            }
+          />
+        </div>
+        <div className="relative flex justify-end">
+          <TimelineRowTimestamp createdAt={row.createdAt} timestampFormat={ctx.timestampFormat} />
+        </div>
       </div>
       {loading ? <WorkHistorySkeleton /> : null}
     </div>
