@@ -149,9 +149,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
      previewMiniPlayerLayout.ts), then dialogs and popovers (50 and up), including the
      thread details card when it opens as a popover and the composer suggestion menu. */
   --z-sheet: 46;
-  --glass-blur: 12px;
-  --glass-opacity: 80%;
-  --glass-saturation: 1.14;
+  --glass-blur: 0px;
+  --glass-opacity: 100%;
+  --glass-saturation: 1;
   --desktop-window-right-resize-inset: 0px;
   --workspace-topbar-height: 52px;
   --workspace-controls-top: 0px;
@@ -186,8 +186,6 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     /* Keeps the idle thumb above 3:1 (WCAG 1.4.11) on #000; 35% renders as gray 89, just under. */
     --app-scrollbar-thumb: rgb(255 255 255 / 36%);
     --app-scrollbar-thumb-hover: rgb(255 255 255 / 45%);
-    --glass-blur: 16px;
-    --glass-saturation: 1.08;
   }
 }
 
@@ -1397,25 +1395,22 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 
   @variant dark {
     color-scheme: dark;
-    /* The canvas is true black, matching the sidebar. Raised surfaces keep the tone they had
-       over neutral-950, so cards, popovers, and the composer still lift. Borders and hover
-       states provide separation without milky gray fills. */
-    --background: #000;
-    --surface-raised: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
-    --foreground: var(--color-neutral-100);
-    --card: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
-    --card-foreground: var(--color-neutral-100);
-    --popover: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
-    --popover-foreground: var(--color-neutral-100);
-    --primary: oklch(0.571 0.21 264);
+    --background: #222c26;
+    --surface-raised: #303c33;
+    --foreground: #e4e9df;
+    --card: #2c372f;
+    --card-foreground: var(--foreground);
+    --popover: #29332d;
+    --popover-foreground: var(--foreground);
+    --primary: #31735d;
     --secondary: --alpha(var(--color-white) / 3%);
     --secondary-foreground: var(--color-neutral-100);
     --muted: --alpha(var(--color-white) / 3%);
-    --muted-foreground: var(--color-neutral-400);
+    --muted-foreground: #acb8ae;
     --accent: --alpha(var(--color-white) / 4%);
     --accent-foreground: var(--color-neutral-100);
     /* A user turn sits above the composer tone, level with the selected sidebar row. */
-    --message-surface: color-mix(in srgb, var(--color-neutral-950) 92%, var(--color-white));
+    --message-surface: #365044;
     --error: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
     --error-foreground: var(--color-red-400);
     --tool-error-icon: #fca5a5;
@@ -1434,7 +1429,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --warning-foreground: var(--color-amber-400);
     --warning-surface: color-mix(in srgb, var(--warning) 16%, transparent);
     --update-foreground: var(--color-blue-400);
-    --sidebar: var(--card);
+    --sidebar: #19211d;
     --sidebar-control-surface: var(--muted);
     --sidebar-row-hover: var(--accent);
     --sidebar-row-active: var(--accent);
@@ -1445,9 +1440,6 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
 }
 
-/* Keep both sidebar implementations (default and legacy) on the same quiet
-   zinc hierarchy: zinc-50 navigation, zinc-25 hover, and white selected/raised
-   surfaces. */
 [data-app-sidebar] {
   --background: var(--color-zinc-25);
   --foreground: var(--color-zinc-900);
@@ -1470,14 +1462,14 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --sidebar-stage-fade: var(--sidebar);
 
   @variant dark {
-    --background: #000;
-    --foreground: #f1f3f7;
-    --card: #000;
+    --background: #19211d;
+    --foreground: #e4e9df;
+    --card: var(--background);
     --card-foreground: var(--foreground);
-    --accent: #191a1d;
-    --accent-foreground: #f7f9ff;
-    --muted: #0a0a0a;
-    --muted-foreground: #a3a3a3;
+    --accent: #303d34;
+    --accent-foreground: var(--foreground);
+    --muted: #253129;
+    --muted-foreground: #a4b1a7;
     --border: rgb(255 255 255 / 8%);
     --input: rgb(255 255 255 / 18%);
     --sidebar: var(--card);
@@ -1489,8 +1481,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --sidebar-row-selected: color-mix(in srgb, var(--contrast-foreground) 7%, transparent);
     --sidebar-border: var(--border);
     --sidebar-stage-fade: var(--card);
-    /* Row metadata sits a step below read titles (75% white). */
-    --secondary-label: #8f8f8f;
+    --secondary-label: #96a498;
   }
 }
 
@@ -3019,11 +3010,6 @@ code {
   outline: none;
 }
 
-/* A new thread page photo shows through the composer, and its headline turns white to sit on it. */
-[data-chat-canvas]:has([data-new-thread-photo]) [data-chat-composer-overlay] {
-  --glass-opacity: 72%;
-  --glass-blur: 28px;
-}
 [data-chat-canvas]:has([data-new-thread-photo])
   [data-draft-hero-headline]
   :is(h1, p, button, span) {
@@ -3042,10 +3028,8 @@ code {
   [data-slot="composer-context-strip"]
   :is([data-composer-context-control], [data-composer-control]):not([data-slot="separator"]) {
   border-radius: 9999px;
-  background: rgb(0 0 0 / 35%);
+  background: #19211d;
   color: white;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
 }
 [data-chat-canvas]:has([data-new-thread-photo])
   [data-slot="composer-context-strip"]

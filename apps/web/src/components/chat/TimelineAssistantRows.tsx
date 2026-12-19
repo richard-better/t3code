@@ -18,7 +18,7 @@ import { T, useGT, useMessages } from "gt-react";
 import { use, useState } from "react";
 import { type ChatMessage } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
-import { GitForkIcon, LayoutGridIcon, ReplyIcon } from "lucide-react";
+import { GitForkIcon, ReplyIcon, SquareTerminalIcon } from "lucide-react";
 import { captureAssistantMessageOpening } from "~/lib/assistantTextSelection";
 import { responseContextRecord } from "~/lib/composerContextRecords";
 import { Button } from "../ui/button";
@@ -53,9 +53,14 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
 
   return (
     <>
-      <div className="relative min-w-0 px-1 py-0.5">
+      <div className="@container/response relative min-w-0 px-1 py-0.5">
         <MessageAuthorHeading>T3 Code</MessageAuthorHeading>
         <div
+          className={cn(
+            "relative w-fit max-w-full",
+            messageText &&
+              "@md/response:ms-10 @md/response:max-w-[calc(100%-2.5rem)] rounded-2xl bg-card px-4 py-2.5 text-card-foreground",
+          )}
           data-thread-find-text="true"
           ref={readAloudHighlightRoot(readAloudId)}
           onMouseMove={(event) => hoverReadAloudWord(readAloudId, event.nativeEvent)}
@@ -66,6 +71,14 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
               void reading.then(() => toastReadAloudError(readAloudId, gt`Could not read aloud`));
           }}
         >
+          {messageText ? (
+            <span
+              aria-hidden="true"
+              className="absolute -start-10 bottom-1 hidden size-7 items-center justify-center rounded-full bg-primary text-primary-foreground @md/response:flex"
+            >
+              <SquareTerminalIcon className="size-4" />
+            </span>
+          ) : null}
           <AssistantCitationSource
             messageId={row.message.id}
             {...(ctx.threadRef ? { threadRef: ctx.threadRef } : {})}

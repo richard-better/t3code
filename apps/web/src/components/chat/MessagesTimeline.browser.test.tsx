@@ -358,7 +358,7 @@ describe("MessagesTimeline work rows", () => {
       message("Run the checks.", {}, "earlier-prompt"),
       message("Previous result.\n\n".repeat(36), { role: "assistant" }, "earlier-reply"),
       message("Start another run.", { runId }, "prompt"),
-      ...Array.from({ length: 12 }, (_, i) =>
+      ...Array.from({ length: 8 }, (_, i) =>
         message(`Checking ${i}.`, { role: "assistant", runId }, `check-${i}`),
       ),
       work("question", {
@@ -391,6 +391,7 @@ describe("MessagesTimeline work rows", () => {
       expect(viewport.scrollTop).toBeGreaterThan(0);
       expect(distance()).toBeLessThanOrEqual(1);
     });
+    expect(viewport.textContent).not.toContain("Previous result.");
     const shortfalls: number[] = [];
     // Scroll events dispatch a frame late, so one can read the content after the revealed reply
     // grew it but before Legend pins the end. Skip the two positions that were the end when set:
