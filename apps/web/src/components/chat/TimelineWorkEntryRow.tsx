@@ -9,9 +9,9 @@ import {
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE,
-  type OrchestrationV2ThreadReference,
-  type OrchestrationV2TurnItem,
-} from "@t3tools/contracts/orchestrationV2";
+  EnvironmentId,
+  ThreadId,
+} from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { splitThreadNames } from "@t3tools/client-runtime/thread-origin";
 import { useSyncLayout } from "@legendapp/list/react";
@@ -48,6 +48,7 @@ import { McpSignInAction } from "./McpSignInAction";
 import { useMcpServerIcon } from "./McpServerIconsContext";
 import { McpSignInCard } from "./McpSignInCard";
 import * as DateTime from "effect/DateTime";
+import { compactDynamicToolOutput } from "@t3tools/shared/toolOutput";
 import {
   ChevronRightIcon,
   CircleAlertIcon,
@@ -66,7 +67,11 @@ import * as Atom from "effect/reactivity/Atom";
 import { environmentPresentations } from "../../state/presentation";
 import { useLinkedEnvironments } from "../../state/peerLinks";
 import { useTurnItemDetail } from "../../state/queries";
-import { workEntryDisplayLabel, workEntryReadOutput } from "./MessagesTimeline.logic";
+import {
+  isThreadMessageSend,
+  workEntryDisplayLabel,
+  workEntryReadOutput,
+} from "./MessagesTimeline.logic";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import type { MessageResolver } from "~/i18n/messages";
@@ -81,7 +86,11 @@ import {
   type TimelineRow,
   type TimelineWorkEntry,
 } from "./timelineRowContext";
-import { MESSAGE_HEADING_LEVEL, TimelineRowTimestamp } from "./TimelineRowParts";
+import {
+  MESSAGE_HEADING_LEVEL,
+  ThreadMessageHeader,
+  TimelineRowTimestamp,
+} from "./TimelineRowParts";
 import {
   failedToolIconClassName,
   toolIconAcceptsTint,
@@ -104,7 +113,18 @@ export function useThreadReadTarget(
   sourceEnvironmentId: EnvironmentId,
   canNavigate: boolean,
 ) {
-  const target = threadReadTarget(entry.structuredPayload, sourceEnvironmentId);
+  return useThreadTarget(
+    threadReadTarget(entry.structuredPayload, sourceEnvironmentId),
+    sourceEnvironmentId,
+    canNavigate,
+  );
+}
+
+function useThreadTarget(
+  target: ReturnType<typeof threadReadTarget>,
+  sourceEnvironmentId: EnvironmentId,
+  canNavigate: boolean,
+) {
   const ref = target?.ref ?? null;
   const remote = ref !== null && ref.environmentId !== sourceEnvironmentId;
   const connectionPhase = useAtomValue(
@@ -338,21 +358,34 @@ type WorkEntryRowProps = {
   groupAnchorKey?: string;
 };
 
-/** The threads a row names: what a notice is about, who answered, or what a tool call acted on. */
-function rowRelatedThreads(
-  item: OrchestrationV2TurnItem | undefined,
-  environmentId: EnvironmentId,
-): ReadonlyArray<OrchestrationV2ThreadReference> {
-  if (item?.type === "notification") return item.threads ?? [];
-  const reference =
-    item?.type === "user_input_request"
-      ? item.answeredBy
-      : threadActionReference(item, environmentId);
-  return reference ? [reference] : [];
+function isRecord(input: unknown): input is Record<string, unknown> {
+  return typeof input === "object" && input !== null && !Array.isArray(input);
 }
 
 export const SimpleWorkEntryRow = memo(function SimpleWorkEntryRow(props: WorkEntryRowProps) {
   const item = props.workEntry.projectedItem?.item;
+  if (item?.type === "dynamic_tool" && isThreadMessageSend(props.workEntry)) {
+    const input = isRecord(item.input) ? item.input : undefined;
+    const args = isRecord(input?.args) ? input.args : input;
+    const threadId =
+      typeof args?.threadId === "string"
+        ? args.threadId.trim()
+        : compactDynamicToolOutput(item.output)?.threadId;
+    if (threadId) {
+      return (
+        <ThreadSendRow
+          {...props}
+          threadId={ThreadId.make(threadId)}
+          environmentId={
+            typeof args?.environmentId === "string" && args.environmentId.trim()
+              ? EnvironmentId.make(args.environmentId.trim())
+              : null
+          }
+          message={typeof args?.message === "string" ? args.message : ""}
+        />
+      );
+    }
+  }
   const childThreadId =
     item?.type === "notification" ? notificationChildThreadId(item.source) : undefined;
   if (item?.type !== "notification" || childThreadId === undefined) {
@@ -402,6 +435,71 @@ export function ViewedImagesTimelineRow({
           />
         ) : null;
       })}
+    </div>
+  );
+}
+
+function ThreadSendRow({
+  workEntry,
+  groupAnchorKey,
+  threadId,
+  environmentId,
+  message,
+}: WorkEntryRowProps & {
+  threadId: ThreadId;
+  environmentId: EnvironmentId | null;
+  message: string;
+}) {
+  const ctx = use(TimelineRowCtx);
+  const gt = useGT();
+  const target = useThreadTarget(
+    {
+      ref: scopeThreadRef(environmentId ?? ctx.activeThreadEnvironmentId, threadId),
+      title: null,
+    },
+    ctx.activeThreadEnvironmentId,
+    ctx.threadRef !== null,
+  );
+  const [expanded, setExpanded] = useState(false);
+  const syncLayout = useSyncLayout();
+  const title = target?.title ?? gt({ context: "sender of a message from another agent" })`Agent`;
+  return (
+    <div data-work-entry-id={workEntry.id}>
+      <ThreadMessageHeader
+        sent
+        title={title}
+        preview={message.trim().split(/\r?\n/, 1)[0] ?? ""}
+        expanded={expanded}
+        onToggle={() => {
+          if (groupAnchorKey !== undefined) ctx.onToggleWorkEntry(groupAnchorKey);
+          setExpanded(!expanded);
+          syncLayout();
+        }}
+      />
+      {expanded && workEntry.projectedItem ? (
+        <div className="min-w-0">
+          {ctx.threadRef && target ? (
+            <div className="flex justify-end pb-1">
+              <InlineButton
+                tone="muted"
+                onClick={() => ctx.onOpenThread(target.threadId, target.environmentId)}
+              >
+                <T>Open thread</T>
+              </InlineButton>
+            </div>
+          ) : null}
+          <V2ItemInspector
+            projectedItem={workEntry.projectedItem}
+            environmentId={ctx.activeThreadEnvironmentId}
+            cwd={ctx.markdownCwd}
+            workspaceRoot={ctx.workspaceRoot}
+            onOpenToolDiff={ctx.onOpenToolDiff}
+            onImageExpand={ctx.onImageExpand}
+            source={ctx.turnItemSource}
+            rowLabel={workEntry.label}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

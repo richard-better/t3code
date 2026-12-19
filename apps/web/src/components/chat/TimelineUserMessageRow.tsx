@@ -49,7 +49,6 @@ import {
   DownloadIcon,
   EyeIcon,
   type LucideIcon,
-  MessagesSquareIcon,
   MonitorUpIcon,
   Redo2Icon,
   PencilIcon,
@@ -101,7 +100,7 @@ import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./time
 import {
   MESSAGE_HEADING_LEVEL,
   MessageAuthorHeading,
-  OwnerMessageAuthorContext,
+  ThreadMessageHeader,
   TimelineRowTimestamp,
 } from "./TimelineRowParts";
 import { loneVideoFrame } from "@t3tools/client-runtime/lone-video-frame";
@@ -1126,7 +1125,7 @@ function UserTimelineRow({
 
   // Touch shows actions all the time, and narrow lanes have no room beside the
   // bubble, so both keep the actions on their own line.
-  const floatActions = row.groupedWithNext === true && !coarsePointer;
+  const floatActions = !folded && row.groupedWithNext === true && !coarsePointer;
   const messageActions = (
     <div
       className={cn(
@@ -1230,14 +1229,14 @@ function UserTimelineRow({
       <div
         className={cn(
           "relative min-w-0 max-w-[80%] rounded-2xl text-message-foreground",
+          folded && "w-full max-w-full self-center",
           (mediaAboveText || filesAboveText || row.groupedWithPrevious) && "rounded-tr-md",
           row.groupedWithNext && "rounded-br-md",
           BUBBLE_CHIP_CLASS_NAME,
           userMessage.attribution === "guest"
             ? guestBubbleClassName(false)
-            : !mediaOnly && !fileCardsOnly && !audioOnly && "bg-message",
+            : !folded && !mediaOnly && !fileCardsOnly && !audioOnly && "bg-message",
           !folded && !mediaOnly && !fileCardsOnly && !audioOnly && "p-3",
-          folded && expanded && "w-full",
         )}
         data-user-message-bubble=""
       >
@@ -1252,11 +1251,9 @@ function UserTimelineRow({
           </MessageAuthorHeading>
         )}
         {folded ? (
-          <FoldedMessageHeader
-            icon={MessagesSquareIcon}
-            label={senderLabel}
-            fitLabel={!senderTitle}
-            summary={foldSummary}
+          <ThreadMessageHeader
+            title={senderLabel}
+            preview={foldSummary}
             expanded={expanded}
             onToggle={() => setExpanded((value) => !value)}
             onOpenLabel={
@@ -1274,7 +1271,7 @@ function UserTimelineRow({
               hidden={folded && !expanded}
               dir={markdownProseDirection(resolvedContext.text)}
               className={cn(
-                folded && "px-3 pb-3",
+                folded && "rounded-2xl bg-message p-3",
                 folded && !ctx.findActive && "max-h-96 overflow-auto",
               )}
             >

@@ -1836,6 +1836,43 @@ const SENDER_THREAD_ID = ThreadId.make("thread-sender");
 const AGENT_MESSAGE = "Review finished\n\nThe migration drops the index before backfilling it.";
 
 describe("MessagesTimeline agent messages", () => {
+  it("keeps a sent thread message visible beside folded work", async () => {
+    setup();
+    environmentQuery.titles = Atom.make<AsyncResult.AsyncResult<Record<ThreadId, string>, never>>(
+      AsyncResult.success({ [SENDER_THREAD_ID]: "Echo test" }),
+    );
+    onTestFinished(() => {
+      environmentQuery.titles = null;
+    });
+    const runId = RunId.make("run-1");
+    const sent = v2Item("dynamic_tool", {
+      toolName: "t3-code.t3_thread_send",
+      input: {
+        threadId: SENDER_THREAD_ID,
+        message: "Please send an echo back.\nJust the one word.",
+      },
+      output: { threadId: SENDER_THREAD_ID, messageId: "outgoing" },
+      updatedAt: DateTime.makeUnsafe(CREATED_AT),
+    });
+    const entries = deriveTimelineEntriesFromVisibleTurnItems({
+      visibleTurnItems: [sent],
+      optimisticMessages: [],
+    });
+    await using screen = await renderTimeline([
+      message("Test the connection.", {}, "question"),
+      work("check", { runId, label: "Ran check", tone: "tool" }),
+      ...entries,
+      message("I sent the request.", { role: "assistant", runId }, "answer"),
+    ]);
+    const outgoing = screen.button(/^Sent/);
+    expect(outgoing.textContent).toContain("Echo test");
+    expect(outgoing.textContent).toContain("Please send an echo back.");
+    expect(screen.button(/^Worked for/).getAttribute("aria-expanded")).toBe("false");
+    await click(outgoing);
+    expect(outgoing.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.text()).toContain("Just the one word.");
+  });
+
   it("folds a message from another agent into a one-line preview", async () => {
     setup();
     const onOpenThread = vi.fn();

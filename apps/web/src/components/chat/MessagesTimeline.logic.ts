@@ -87,7 +87,10 @@ import type { WorktreeSetupSnapshot } from "@t3tools/contracts/worktreeSetup";
 import type { ThreadRunSummary } from "@t3tools/client-runtime/state/shell";
 import type { ThreadHistoryGapSeam } from "@t3tools/client-runtime/state/threads";
 import type { ToolCallVisibility } from "@t3tools/contracts/settings";
-import { resolveT3McpToolDefinition } from "@t3tools/shared/t3McpToolPresentation";
+import {
+  resolveT3McpToolDefinition,
+  resolveT3McpToolId,
+} from "@t3tools/shared/t3McpToolPresentation";
 import { compactDynamicToolOutput } from "@t3tools/shared/toolOutput";
 import { htmlRenderReferencesEqual, type HtmlRenderReference } from "@t3tools/shared/htmlRender";
 import { mcpAppReferencesEqual, type McpAppReference } from "@t3tools/shared/mcpApp";
@@ -118,6 +121,16 @@ export function timelineEntryRunId(entry: TimelineEntry): RunId | null {
     return entry.runId;
   }
   return entry.kind === "work" ? (entry.entry.runId ?? null) : null;
+}
+
+export function isThreadMessageSend(entry: WorkLogEntry) {
+  const item = entry.structuredPayload;
+  if (item?.type !== "dynamic_tool" || item.status !== "completed") return false;
+  const tool = resolveT3McpToolId(item.toolName);
+  return (
+    (tool === "t3_thread_send" || tool === "t3_thread_send_attachments") &&
+    !workEntryDisplayIndicatesToolFailure(entry)
+  );
 }
 
 function workEntryIsActiveTurnActivity(entry: WorkLogEntry): boolean {
@@ -1545,7 +1558,11 @@ function deriveTurnFolds(input: {
       ) {
         continue;
       }
-      if (entry.kind === "work" && entry.entry.questionAnswer !== undefined) continue;
+      if (
+        entry.kind === "work" &&
+        (entry.entry.questionAnswer !== undefined || isThreadMessageSend(entry.entry))
+      )
+        continue;
       hiddenEntryIds.add(entry.id);
     }
     if (hiddenEntryIds.size === 0) {
@@ -2266,6 +2283,7 @@ export function deriveMessagesTimelineRows(
         isStandaloneNotification(entry.entry) ||
         entry.entry.itemType === "todo_list" ||
         entry.entry.questionAnswer !== undefined ||
+        isThreadMessageSend(entry.entry) ||
         isPendingApproval(entry.entry) ||
         !runIdIsActiveResponse(entry.entry.runId) ||
         entry.entry.sourceActivityKind === "context-compaction" ||
@@ -2624,7 +2642,8 @@ export function deriveMessagesTimelineRows(
         timelineEntry.entry.itemType === "system_notice" ||
         isStandaloneNotification(timelineEntry.entry) ||
         timelineEntry.entry.itemType === "todo_list" ||
-        timelineEntry.entry.questionAnswer !== undefined
+        timelineEntry.entry.questionAnswer !== undefined ||
+        isThreadMessageSend(timelineEntry.entry)
       ) {
         nextRows.push({
           kind: "work",
@@ -2654,6 +2673,7 @@ export function deriveMessagesTimelineRows(
             isStandaloneNotification(nextEntry.entry) ||
             nextEntry.entry.itemType === "todo_list" ||
             nextEntry.entry.questionAnswer !== undefined ||
+            isThreadMessageSend(nextEntry.entry) ||
             isPendingApproval(nextEntry.entry) ||
             activeWorkEntryIds.has(nextEntry.id) ||
             collapsedEntryIds.has(nextEntry.id) ||
