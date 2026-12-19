@@ -334,8 +334,7 @@ import {
   serverEnvironment,
 } from "../state/server";
 import { holdBrowserTraceUploads } from "../state/browserTraceUpload";
-import { hostEnvironmentIdAtom } from "../state/primaryEnvironment";
-import { FORK_UNAVAILABLE } from "@t3tools/client-runtime/state/composer-dispatch";
+import { hostEnvironmentIdAtom, localEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import {
   resolveProviderMentionSkillsForCwd,
@@ -1520,10 +1519,13 @@ export default function ChatView(props: ChatViewProps) {
     logicalProjectEnvironments.find(
       (environment) => environment.environmentId === activeThread?.environmentId,
     ) ?? null;
-  const showComposerEnvironmentIndicator = shouldShowEnvironmentIndicator({
-    activeEnvironment: activeEnvironmentOption,
-    canPickEnvironment: hasMultipleEnvironments,
-  });
+  const localEnvironmentId = useAtomValue(localEnvironmentIdAtom);
+  const showComposerEnvironmentIndicator =
+    !(isServerThread && environmentId === localEnvironmentId) &&
+    shouldShowEnvironmentIndicator({
+      activeEnvironment: activeEnvironmentOption,
+      canPickEnvironment: hasMultipleEnvironments,
+    });
 
   const pullRequestLinking = usePullRequestLinking(environmentId);
   // Best effort: the thread already exists, so a failed link is only logged.

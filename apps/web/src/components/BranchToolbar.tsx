@@ -40,6 +40,7 @@ import {
 } from "../hooks/useEnvironmentPin";
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { shortcutLabelForCommand } from "../keybindings";
+import { localEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
 import { ProjectPinButton } from "./ProjectPinButton";
@@ -828,12 +829,14 @@ export const BranchToolbar = memo(function BranchToolbar({
     !machineLocked && hasMultipleEnvironments && onEnvironmentChange !== undefined;
   const activeEnvironmentOption =
     availableEnvironments?.find((env) => env.environmentId === environmentId) ?? null;
-  // Started threads get no handler but still show which machine they run on,
-  // matching the strip visibility ChatView computes from the same inputs.
-  const showEnvironmentIndicator = shouldShowEnvironmentIndicator({
-    activeEnvironment: activeEnvironmentOption,
-    canPickEnvironment: hasMultipleEnvironments,
-  });
+  const localEnvironmentId = useAtomValue(localEnvironmentIdAtom);
+  const localThread = isServerThread && environmentId === localEnvironmentId;
+  const showEnvironmentIndicator =
+    !localThread &&
+    shouldShowEnvironmentIndicator({
+      activeEnvironment: activeEnvironmentOption,
+      canPickEnvironment: hasMultipleEnvironments,
+    });
   const [attachStrip, labelsOverflow] = useLabelsOverflow();
   const plainProjectBaseBranch = useWorktreeBaseBranch(activeProject ?? null);
 
@@ -872,10 +875,11 @@ export const BranchToolbar = memo(function BranchToolbar({
 
   if (layout === "panel") {
     const showMachine =
-      activeEnvironmentOption !== null ||
-      !!autoEnvironmentLabel ||
-      showEnvironmentPicker ||
-      (!envLocked && addTargets.length > 0);
+      !localThread &&
+      (activeEnvironmentOption !== null ||
+        !!autoEnvironmentLabel ||
+        showEnvironmentPicker ||
+        (!envLocked && addTargets.length > 0));
     const showMachineRow = showMachine && (panelSection === "all" || panelSection === "machine");
     const showWorkspaceRow =
       (showGitControls || !showMachine || machineRowHidden) &&
