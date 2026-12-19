@@ -58,7 +58,8 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
         <div
           className={cn(
             "relative w-fit max-w-full",
-            messageText && "rounded-2xl bg-card px-4 py-2.5 text-card-foreground",
+            messageText &&
+              "rounded-2xl bg-card px-4 py-2.5 text-card-foreground inset-ring inset-ring-foreground/7 light:bg-foreground/5 light:text-foreground",
           )}
           data-thread-find-text="true"
           ref={readAloudHighlightRoot(readAloudId)}

@@ -57,10 +57,12 @@ const lineClassName = cn(
 function ThreadNowLine({
   item,
   announce = false,
+  background = false,
 }: {
   readonly item: ThreadNowItem;
   /** Announces the line when it appears; only for something that needs the user. */
   readonly announce?: boolean;
+  readonly background?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -75,42 +77,33 @@ function ThreadNowLine({
     return observeResize(text, measure);
   });
   return (
-    <ThreadNowDisclosureContext value={{ open, setOpen, panelId }}>
-      <div className="mx-auto w-full max-w-(--chat-content-max-width)">
-        <div
-          className={cn(lineClassName, "items-baseline", open && item.details && "pb-0.5")}
-          data-thread-now-line="true"
-        >
-          <span
-            aria-hidden
-            className="flex size-3.5 shrink-0 self-center items-center justify-center"
-          >
-            {item.icon}
-          </span>
-          {/* Actions stay outside the alert: their timer would be announced every second. */}
-          <span
-            role={announce ? "alert" : undefined}
-            dir="auto"
-            ref={textRef}
-            className="min-w-0 truncate"
-          >
-            {item.title}
-            {item.description ? (
-              <>
-                {" "}
-                <span className="ms-0.5 text-muted-foreground/60 light:text-muted-foreground/80">
-                  {item.description}
-                </span>
-              </>
-            ) : null}
-          </span>
-          {item.actions ? (
-            <span className="ms-1.5 flex shrink-0 items-baseline gap-2.5">{item.actions}</span>
-          ) : null}
-        </div>
-        {item.details}
-      </div>
-    </ThreadNowDisclosureContext>
+    <div
+      role={announce ? "alert" : undefined}
+      className={cn(
+        lineClassName,
+        "items-baseline",
+        background && "rounded-2xl bg-foreground/5 px-3 py-2.5 inset-ring inset-ring-foreground/8",
+      )}
+      data-thread-now-line="true"
+    >
+      <span aria-hidden className="flex size-3.5 shrink-0 self-center items-center justify-center">
+        {item.icon}
+      </span>
+      <span ref={textRef} className={cn("min-w-0 truncate", background && "flex-1")}>
+        {item.title}
+        {item.description ? (
+          <>
+            {" "}
+            <span className="ms-0.5 text-muted-foreground/60 light:text-muted-foreground/80">
+              {item.description}
+            </span>
+          </>
+        ) : null}
+      </span>
+      {item.actions ? (
+        <span className="ms-1.5 flex shrink-0 items-baseline gap-2.5">{item.actions}</span>
+      ) : null}
+    </div>
   );
 }
 
@@ -162,7 +155,7 @@ export function ThreadNow({
   return (
     <>
       {attention ? <ThreadNowLine item={attention} announce /> : null}
-      {work ? <ThreadNowLine item={work} /> : null}
+      {work ? <ThreadNowLine item={work} background /> : null}
       {goal ? <ThreadNowLine item={goal} /> : null}
     </>
   );

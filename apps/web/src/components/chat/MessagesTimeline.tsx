@@ -237,7 +237,9 @@ function TimelineListFooter({
       <div ref={contentRef}>{children}</div>
       <div className="relative min-h-4 overflow-clip">
         {status === null ? null : (
-          <div className="pointer-events-none absolute inset-x-0 top-0">{status}</div>
+          <div className="messages-timeline-row-frame pointer-events-none absolute inset-x-0 top-0">
+            {status}
+          </div>
         )}
         <div aria-hidden style={{ height: composerInset }} />
         <div aria-hidden className="h-3 sm:h-4" />
@@ -1880,7 +1882,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
         <div ref={observeLaneWidth} className="chat-content-lane h-0" />
       </div>
       {gapControls(null)}
-      {footer}
+      {footer != null && <div className="messages-timeline-row-frame">{footer}</div>}
       {unmatchedPendingApprovals.length > 0 ? (
         <TimelineRowCtx value={sharedState}>
           <div className="messages-timeline-row-frame">
