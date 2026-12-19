@@ -50,7 +50,11 @@ import {
   type TimelineRow,
 } from "./timelineRowContext";
 import { ProviderStartingIcon } from "./ProviderStartingIcon";
-import { TimelineRowTimestamp, ActivityShimmerOverlay } from "./TimelineRowParts";
+import {
+  TimelineRowTimestamp,
+  ActivityShimmerOverlay,
+  timelinePillClassName,
+} from "./TimelineRowParts";
 import {
   failedToolIconClassName,
   toolIconAcceptsTint,
@@ -359,13 +363,18 @@ function ExpandedWorkGroupEntries({
 
 const workEntryKey = (entry: TimelineWorkEntry) => entry.id;
 
+const workingPillClassName =
+  "bg-info-foreground/10 text-foreground/90 inset-ring-info-foreground/20";
+
 export function WorkDisclosure({
+  active = false,
   expanded,
   loading,
   onToggle,
   agents,
   label,
 }: {
+  active?: boolean;
   expanded: boolean;
   loading?: boolean;
   onToggle: () => void;
@@ -382,7 +391,11 @@ export function WorkDisclosure({
       data-scroll-anchor-ignore
       onClick={onToggle}
       aria-busy={loading}
-      className="flex min-w-0 cursor-pointer select-none items-center gap-1 rounded-md px-1 text-sm leading-relaxed text-muted-foreground tabular-nums transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+      className={cn(
+        timelinePillClassName,
+        "select-none tabular-nums",
+        active && workingPillClassName,
+      )}
     >
       <span>
         {label}
@@ -418,33 +431,32 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
   );
   const agents = row.agents;
   return (
-    <div className="border-b border-border/60 pb-2 pt-1 select-none">
-      <div
-        className={cn(
-          "flex min-w-0 gap-2 text-sm leading-relaxed text-muted-foreground tabular-nums",
-          agents ? "min-h-6 items-center" : "h-6 items-baseline px-1",
-        )}
-      >
-        {agents ? (
-          <WorkDisclosure
-            label={label}
-            expanded={agents.expanded}
-            agents={agents}
-            onToggle={() => onToggleWorkGroup(agents.groupId, row.id)}
-          />
-        ) : (
+    <div className="flex min-w-0 flex-wrap items-center justify-center gap-2 py-1">
+      {agents ? (
+        <WorkDisclosure
+          active
+          label={label}
+          expanded={agents.expanded}
+          agents={agents}
+          onToggle={() => onToggleWorkGroup(agents.groupId, row.id)}
+        />
+      ) : (
+        <span className={cn(timelinePillClassName, workingPillClassName)}>
+          {!shimmer && (
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-info-foreground" />
+          )}
           <span
             ref={shimmer ? observeVisibleAnimation : undefined}
-            className="relative shrink-0 overflow-hidden whitespace-nowrap"
+            className="relative min-w-0 overflow-hidden"
           >
             {label}
             {shimmer ? <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay> : null}
           </span>
-        )}
-        {backgroundWorktreeSetup ? (
-          <BackgroundWorktreeSetupChip snapshot={backgroundWorktreeSetup} />
-        ) : null}
-      </div>
+        </span>
+      )}
+      {backgroundWorktreeSetup ? (
+        <BackgroundWorktreeSetupChip snapshot={backgroundWorktreeSetup} />
+      ) : null}
     </div>
   );
 }

@@ -15,6 +15,9 @@ export function MessageAuthorHeading({ children }: { children: string }) {
   return <h3 className="sr-only select-none">{children}</h3>;
 }
 
+export const timelinePillClassName =
+  "flex min-w-0 max-w-full items-center justify-center gap-1.5 rounded-full bg-foreground/5 px-3 py-1 text-xs leading-5 text-muted-foreground inset-ring inset-ring-foreground/8 transition-colors enabled:cursor-pointer enabled:hover:bg-foreground/10 enabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
+
 export function ThreadMessageHeader({
   title,
   preview,
@@ -35,7 +38,7 @@ export function ThreadMessageHeader({
       aria-expanded={expanded}
       data-scroll-anchor-ignore
       onClick={onToggle}
-      className="mx-auto flex min-w-0 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-md px-1 py-1.5 text-sm leading-relaxed text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+      className={cn(timelinePillClassName, "mx-auto my-1")}
     >
       {sent && <span className="shrink-0">{gt({ context: "message status" })`Sent`}</span>}
       <BotIcon aria-hidden className="size-4 shrink-0 text-info-foreground" />

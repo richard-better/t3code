@@ -2437,7 +2437,7 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
   );
 
   return (
-    <div className="group/timeline-row py-1.5">
+    <div className="group/timeline-row py-1">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
         <div className="col-start-2 flex min-w-0 justify-center">
           <WorkDisclosure
