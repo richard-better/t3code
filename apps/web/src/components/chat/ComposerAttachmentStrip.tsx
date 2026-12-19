@@ -14,9 +14,8 @@ import {
   FileIcon,
   FolderIcon,
   ImageIcon,
-  KeyRoundIcon,
-  PaperclipIcon,
   PlayIcon,
+  PlusIcon,
   XIcon,
 } from "lucide-react";
 import { type ComponentProps, type Ref, useLayoutEffect, useRef } from "react";
@@ -866,9 +865,8 @@ export function ComposerAttachButton({
   readonly onAddSecret?: (() => void) | undefined;
 }) {
   const gt = useGT();
-  // The clip's weight sits in its upper loop; 1px down reads as centered on the row.
-  const icon = <PaperclipIcon className="translate-y-px" />;
-  if (onPickFolder === undefined && onAddSecret === undefined) {
+  const icon = <PlusIcon aria-hidden="true" />;
+  if (onPickFolder === undefined) {
     return (
       <SharedTooltipTrigger
         render={
