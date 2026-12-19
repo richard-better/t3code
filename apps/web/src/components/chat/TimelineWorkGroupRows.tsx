@@ -25,7 +25,8 @@ import { workEntryDisplayIndicatesToolFailure } from "../../session-logic";
 import ChatMarkdown from "../ChatMarkdown";
 import { escapeAsterisksOutsideMath } from "~/markdown/wordsHast";
 import { assetMediaActionsSource } from "./ChatMarkdownMedia";
-import { ChevronDownIcon, ChevronRightIcon, Minimize2Icon, XIcon } from "lucide-react";
+import { TimelineSystemDivider } from "./TimelineSystemDivider";
+import { ClockIcon, Minimize2Icon, XIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import { getVirtualizedScrollFadeClassName } from "../ui/scroll-area";
 import {
@@ -50,11 +51,7 @@ import {
   type TimelineRow,
 } from "./timelineRowContext";
 import { ProviderStartingIcon } from "./ProviderStartingIcon";
-import {
-  TimelineRowTimestamp,
-  ActivityShimmerOverlay,
-  timelinePillClassName,
-} from "./TimelineRowParts";
+import { TimelineRowTimestamp, ActivityShimmerOverlay } from "./TimelineRowParts";
 import {
   failedToolIconClassName,
   toolIconAcceptsTint,
@@ -363,18 +360,15 @@ function ExpandedWorkGroupEntries({
 
 const workEntryKey = (entry: TimelineWorkEntry) => entry.id;
 
-const workingPillClassName =
-  "bg-info-foreground/10 text-foreground/90 inset-ring-info-foreground/20";
-
 export function WorkDisclosure({
-  active = false,
+  icon = ClockIcon,
   expanded,
   loading,
   onToggle,
   agents,
   label,
 }: {
-  active?: boolean;
+  icon?: typeof ClockIcon;
   expanded: boolean;
   loading?: boolean;
   onToggle: () => void;
@@ -383,32 +377,17 @@ export function WorkDisclosure({
 }) {
   const gt = useGT();
   const count = agents?.running ?? 0;
-  const Chevron = expanded ? ChevronDownIcon : ChevronRightIcon;
   return (
-    <button
-      type="button"
-      aria-expanded={expanded}
-      data-scroll-anchor-ignore
-      onClick={onToggle}
-      aria-busy={loading}
-      className={cn(
-        timelinePillClassName,
-        "select-none tabular-nums",
-        active && workingPillClassName,
-      )}
-    >
-      <span>
-        {label}
-        {!expanded && count > 0 ? (
-          <>
-            {" "}
-            ·{" "}
-            {gt`${plural({ count }, { one: part`${{ count }} active agent`, other: part`${{ count }} active agents` })}`}
-          </>
-        ) : null}
-      </span>
-      <Chevron className="size-3.5 shrink-0" />
-    </button>
+    <TimelineSystemDivider
+      icon={icon}
+      disclosure={{ expanded, loading, onToggle }}
+      label={<span className="tabular-nums">{label}</span>}
+      detail={
+        !expanded && count > 0
+          ? gt`${plural({ count }, { one: part`${{ count }} active agent`, other: part`${{ count }} active agents` })}`
+          : null
+      }
+    />
   );
 }
 
@@ -430,30 +409,31 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
     <T>Working...</T>
   );
   const agents = row.agents;
+  const icon = compacting ? Minimize2Icon : ClockIcon;
+  const status = (
+    <span
+      ref={shimmer ? observeVisibleAnimation : undefined}
+      className="relative block min-w-0 overflow-hidden tabular-nums"
+    >
+      {label}
+      {shimmer ? <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay> : null}
+    </span>
+  );
   return (
-    <div className="flex min-w-0 flex-wrap items-center justify-center gap-2 py-1">
-      {agents ? (
-        <WorkDisclosure
-          active
-          label={label}
-          expanded={agents.expanded}
-          agents={agents}
-          onToggle={() => onToggleWorkGroup(agents.groupId, row.id)}
-        />
-      ) : (
-        <span className={cn(timelinePillClassName, workingPillClassName)}>
-          {!shimmer && (
-            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-info-foreground" />
-          )}
-          <span
-            ref={shimmer ? observeVisibleAnimation : undefined}
-            className="relative min-w-0 overflow-hidden"
-          >
-            {label}
-            {shimmer ? <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay> : null}
-          </span>
-        </span>
-      )}
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+      <div className="min-w-0 flex-1">
+        {agents ? (
+          <WorkDisclosure
+            icon={icon}
+            label={status}
+            expanded={agents.expanded}
+            agents={agents}
+            onToggle={() => onToggleWorkGroup(agents.groupId, row.id)}
+          />
+        ) : (
+          <TimelineSystemDivider icon={icon} label={status} />
+        )}
+      </div>
       {backgroundWorktreeSetup ? (
         <BackgroundWorktreeSetupChip snapshot={backgroundWorktreeSetup} />
       ) : null}
@@ -502,7 +482,6 @@ function BackgroundWorktreeSetupChip({ snapshot }: { snapshot: WorktreeSetupSnap
 function CompactingLabel({ createdAt }: { createdAt: string | null }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <Minimize2Icon aria-hidden="true" className="size-3" />
       {createdAt ? (
         <span>
           <T>

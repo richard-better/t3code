@@ -1,4 +1,5 @@
-import { BotIcon, ChevronRightIcon } from "lucide-react";
+import { TimelineSystemDivider } from "./TimelineSystemDivider";
+import { BotIcon } from "lucide-react";
 import { useGT, useMessages } from "gt-react";
 import { type ReactNode } from "react";
 import { cn } from "~/lib/utils";
@@ -15,9 +16,6 @@ export function MessageAuthorHeading({ children }: { children: string }) {
   return <h3 className="sr-only select-none">{children}</h3>;
 }
 
-export const timelinePillClassName =
-  "flex min-w-0 max-w-full items-center justify-center gap-1.5 rounded-full bg-foreground/5 px-3 py-1 text-xs leading-5 text-muted-foreground inset-ring inset-ring-foreground/8 transition-colors enabled:cursor-pointer enabled:hover:bg-foreground/10 enabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
-
 export function ThreadMessageHeader({
   title,
   preview,
@@ -33,30 +31,28 @@ export function ThreadMessageHeader({
 }) {
   const gt = useGT();
   return (
-    <button
-      type="button"
-      aria-expanded={expanded}
-      data-scroll-anchor-ignore
-      onClick={onToggle}
-      className={cn(timelinePillClassName, "mx-auto my-1")}
-    >
-      {sent && <span className="shrink-0">{gt({ context: "message status" })`Sent`}</span>}
-      <BotIcon aria-hidden className="size-4 shrink-0 text-info-foreground" />
-      <span dir="auto" className={cn("truncate", preview && !expanded && "max-w-1/2 shrink-0")}>
-        {title}
-      </span>
-      {preview && !expanded ? (
-        <>
-          <span aria-hidden className="text-icon-muted">
-            ·
+    <TimelineSystemDivider
+      icon={BotIcon}
+      disclosure={{ expanded, onToggle }}
+      label={
+        <span className="flex min-w-0 items-center gap-1.5">
+          {sent && <span className="shrink-0">{gt({ context: "message status" })`Sent`}</span>}
+          <span dir="auto" className={cn("truncate", preview && !expanded && "max-w-1/2 shrink-0")}>
+            {title}
           </span>
-          <span dir="auto" className="min-w-0 truncate">
-            {preview.normalize("NFC")}
-          </span>
-        </>
-      ) : null}
-      <ChevronRightIcon aria-hidden className={cn("size-3.5 shrink-0", expanded && "rotate-90")} />
-    </button>
+          {preview && !expanded ? (
+            <>
+              <span aria-hidden className="text-icon-muted">
+                ·
+              </span>
+              <span dir="auto" className="min-w-0 truncate opacity-70">
+                {preview.normalize("NFC")}
+              </span>
+            </>
+          ) : null}
+        </span>
+      }
+    />
   );
 }
 

@@ -149,11 +149,7 @@ import {
 } from "./timelineRowContext";
 import { threadLinkOrigins } from "./MarkdownThreadLink";
 import { McpServerIconsProvider } from "./McpServerIconsContext";
-import {
-  TimelineRowTimestamp,
-  ActivityShimmerOverlay,
-  timelinePillClassName,
-} from "./TimelineRowParts";
+import { TimelineRowTimestamp, ActivityShimmerOverlay } from "./TimelineRowParts";
 import {
   WorkGroupSection,
   WorkingTimelineRow,
@@ -2337,35 +2333,21 @@ function ContextCompactionTimelineRow({
       ) : null}
     </>
   );
-  const renderRow = (highlighted: boolean) => (
-    <span
-      className={cn(
-        "flex items-center gap-1.5",
-        highlighted && "text-foreground",
-        row.failed && "text-destructive",
-      )}
-    >
-      <Icon aria-hidden className="size-3.5 shrink-0" />
-      <span className="min-w-0 wrap-anywhere">{content}</span>
-    </span>
-  );
   return (
-    <div
-      role="separator"
-      aria-label={row.failure ? `${label}: ${row.failure}` : label}
-      className={cn(
-        timelinePillClassName,
-        "mx-auto my-1 w-fit tabular-nums",
-        row.failure && "rounded-2xl",
-      )}
-    >
-      <div
-        ref={row.active ? observeVisibleAnimation : undefined}
-        className="relative w-fit max-w-full overflow-hidden"
-      >
-        {renderRow(false)}
-        {row.active ? <ActivityShimmerOverlay>{renderRow(true)}</ActivityShimmerOverlay> : null}
-      </div>
+    <div role="separator" aria-label={row.failure ? `${label}: ${row.failure}` : label}>
+      <TimelineSystemDivider
+        icon={Icon}
+        tone={row.failed ? "danger" : "neutral"}
+        label={
+          <span
+            ref={row.active ? observeVisibleAnimation : undefined}
+            className="relative block overflow-hidden tabular-nums"
+          >
+            {content}
+            {row.active ? <ActivityShimmerOverlay>{content}</ActivityShimmerOverlay> : null}
+          </span>
+        }
+      />
     </div>
   );
 }
@@ -2434,23 +2416,15 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
   );
 
   return (
-    <div className="group/timeline-row py-1">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
-        <div className="col-start-2 flex min-w-0 justify-center">
+    <div className="group/timeline-row">
+      <div className="flex min-w-0 items-center gap-1">
+        <div className="min-w-0 flex-1">
           <WorkDisclosure
             expanded={row.expanded}
             loading={loading}
             onToggle={toggle}
             agents={row.agents}
-            label={
-              <>
-                <BotIcon
-                  aria-hidden
-                  className="me-1.5 inline-block size-4 align-text-bottom text-info-foreground"
-                />
-                {error ? `${row.label} · ${error}` : row.label}
-              </>
-            }
+            label={error ? `${row.label} · ${error}` : row.label}
           />
         </div>
         <div className="relative flex justify-end">

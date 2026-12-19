@@ -1,12 +1,17 @@
 import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import { ChevronRightIcon, type LucideIcon } from "lucide-react";
 
 import { cn } from "~/lib/utils";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 import { WorkLogButton, WorkLogRow } from "./WorkLog";
 
 export function TimelineSystemDivider(props: {
-  readonly label: string;
+  readonly label: ReactNode;
+  readonly disclosure?: {
+    readonly expanded: boolean;
+    readonly loading?: boolean | undefined;
+    readonly onToggle: () => void;
+  };
   readonly detail?: ReactNode | null;
   readonly centerDetail?: boolean;
   readonly tone?: "neutral" | "danger";
@@ -34,7 +39,9 @@ export function TimelineSystemDivider(props: {
         "flex min-w-0 flex-wrap gap-1.5",
         props.centerDetail ? "items-center" : "items-baseline",
         danger && "text-destructive",
-        props.onAction && !danger && "group-hover/timeline-row:text-foreground",
+        (props.onAction || props.disclosure) &&
+          !danger &&
+          "group-hover/timeline-row:text-foreground",
       )}
     >
       <span className="max-w-full shrink-0">{props.label}</span>
@@ -53,7 +60,25 @@ export function TimelineSystemDivider(props: {
 
   return (
     <div className="py-1">
-      {props.onAction ? (
+      {props.disclosure ? (
+        <WorkLogButton
+          aria-expanded={props.disclosure.expanded}
+          aria-busy={props.disclosure.loading}
+          data-scroll-anchor-ignore
+          onClick={props.disclosure.onToggle}
+          icon={icon}
+          label={
+            <span className="flex min-w-0 items-center gap-1">
+              {label}
+              <ChevronRightIcon
+                aria-hidden
+                className={cn("size-3.5 shrink-0", props.disclosure.expanded && "rotate-90")}
+              />
+            </span>
+          }
+          wrapLabel
+        />
+      ) : props.onAction ? (
         <SharedTooltipTrigger
           render={
             <WorkLogButton
