@@ -1466,7 +1466,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const [isComposerFocused, setIsComposerFocused] = useState(false);
   const [composerSubmissionError, setComposerSubmissionError] = useState<string | null>(null);
   const [composerMenuAnchor, setComposerMenuAnchor] = useState<HTMLDivElement | null>(null);
-  const [hasWrappedPrompt, observeWrappedPrompt] = useComposerMultilinePrompt(isMobileViewport);
+  const [hasWrappedPrompt, observeWrappedPrompt] = useComposerMultilinePrompt(
+    isMobileViewport && !forceExpandedOnMobile,
+  );
   const hasMultilinePrompt = prompt.includes("\n") || hasWrappedPrompt;
   // A pending question stays expanded: its card moves into the banner dock,
   // so collapsing would leave the surface empty and squashed beneath it.
@@ -5069,18 +5071,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     : shortcutLabelForCommand(keybindings, "thread.stop", {
         context: { composerEmpty: true, turnRunning: true },
       });
-  const inlineComposer =
-    !isMobileViewport &&
-    !hasMultilinePrompt &&
-    !queuedTiles?.length &&
-    !composerAttachmentMediaRow &&
-    !composerAttachmentFileList &&
-    !pendingUserInputs.length &&
-    !providerInputSubmissionError &&
-    !composerSubmissionError &&
-    !showResumeAction &&
-    speechInput.state.phase === "idle" &&
-    speechDownload === null;
   const composerForm = (
     <form
       ref={composerFormRef}
@@ -5209,8 +5199,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             data-chat-composer-mobile-collapsed={isComposerCollapsedMobile ? "true" : "false"}
             className={cn(
               "rounded-3xl transition-[background-color] duration-200",
-              inlineComposer &&
-                "@min-[36rem]/composer-surface:flex @min-[36rem]/composer-surface:items-center",
               "in-data-[thread-context-over]:bg-accent/45 in-data-[thread-context-over]:ring-1 in-data-[thread-context-over]:ring-inset in-data-[thread-context-over]:ring-primary/70",
               isDragOverComposer ? "bg-accent/45 ring-1 ring-inset ring-primary/70" : null,
               projectSelectionRequired ? "opacity-75" : null,
@@ -5314,8 +5302,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               className={cn(
                 "relative px-4 pb-2",
                 "pt-3.5 sm:pt-4",
-                inlineComposer &&
-                  "@min-[36rem]/composer-surface:min-w-0 @min-[36rem]/composer-surface:flex-1 @min-[36rem]/composer-surface:py-3.5 @min-[36rem]/composer-surface:ps-13 @min-[36rem]/composer-surface:pe-1 @min-[36rem]/composer-surface:[&_.composer-tiptap]:min-h-[calc(1lh+0.5rem)]",
                 isComposerCollapsedMobile && "hidden",
               )}
             >
@@ -5543,8 +5529,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 data-chat-composer-footer="true"
                 className={cn(
                   "flex min-w-0 flex-nowrap items-center overflow-visible px-2 pb-2",
-                  inlineComposer &&
-                    "@min-[36rem]/composer-surface:w-60 @min-[36rem]/composer-surface:pb-0",
                   pendingUserInputs.length > 0 && "pt-2",
                   showMobilePendingAnswerActions &&
                     keys.length === 0 &&
@@ -5552,17 +5536,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     "hidden sm:flex",
                 )}
               >
-                {composerAttachButton ? (
-                  <div
-                    className={cn(
-                      "me-2",
-                      inlineComposer &&
-                        "@min-[36rem]/composer-surface:absolute @min-[36rem]/composer-surface:start-2 @min-[36rem]/composer-surface:rounded-full @min-[36rem]/composer-surface:bg-foreground/5",
-                    )}
-                  >
-                    {composerAttachButton}
-                  </div>
-                ) : null}
+                {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"

@@ -596,7 +596,7 @@ it.each(["new", "existing"] as const)(
   },
 );
 
-it("a file picked after the phone composer collapses still attaches", async () => {
+it("the phone composer stays expanded and accepts files after blur", async () => {
   const thread = threadWithHistory("thread-40993", 1);
   using _environment = installFakeEnvironment([thread]);
   await page.viewport(390, 844);
@@ -611,9 +611,9 @@ it("a file picked after the phone composer collapses still attaches", async () =
   );
   expect(input).not.toBeNull();
 
-  // Opening the native picker blurs the editor, which collapses the phone composer.
+  // Opening the native picker blurs the editor.
   (editor.element() as HTMLElement).blur();
-  await expect.element(page.getByRole("button", { name: "Attach files" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Attach files" })).toBeVisible();
   const files = new DataTransfer();
   files.items.add(new File([PNG], "picked.png", { type: "image/png" }));
   input!.files = files.files;
@@ -1105,7 +1105,7 @@ it("accepts a suggested prompt when clicking the Tab hint", async () => {
   await expect.element(editor).toHaveTextContent("Run the checks");
 });
 
-it("shows and accepts a suggested prompt on touch-only iPad and collapsed phone composers", async () => {
+it("shows and accepts a suggested prompt on touch-only iPad and phone composers", async () => {
   const viewport = { width: window.innerWidth, height: window.innerHeight };
   await using _viewport = {
     [Symbol.asyncDispose]: () => page.viewport(viewport.width, viewport.height),
@@ -1140,11 +1140,7 @@ it("shows and accepts a suggested prompt on touch-only iPad and collapsed phone 
   await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
 
   await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
-  // Collapsed phone composer surfaces the suggestion before expanding.
-  await expect
-    .element(page.getByRole("button", { name: "Expand composer" }))
-    .toHaveTextContent("Check the touch composer tests");
-  await page.getByRole("button", { name: "Expand composer" }).click();
+  await expect.element(page.getByTestId("composer-editor")).toBeVisible();
   await page.getByRole("button", { name: "Use suggested prompt" }).click();
   const editor = page.getByTestId("composer-editor");
   await expect.element(editor).toHaveTextContent("Check the touch composer tests");
@@ -1295,7 +1291,7 @@ it("pastes oversized local files as path chips in full access and keeps the limi
     .not.toBeInTheDocument();
 });
 
-it("a single paragraph moves the composer controls below wrapped text and back when shortened", async () => {
+it("composer controls stay below empty, wrapped and short prompts", async () => {
   using stack = new DisposableStack();
   const style = document.createElement("style");
   style.textContent = appCss;
@@ -1320,6 +1316,7 @@ it("a single paragraph moves the composer controls below wrapped text and back w
   const controlsBelow = () =>
     footer.getBoundingClientRect().top >= body.getBoundingClientRect().bottom - 1;
 
+  expect(controlsBelow()).toBe(true);
   await insertText(
     "This paragraph arrived in one dictation event without any line breaks. ".repeat(8),
   );
@@ -1329,7 +1326,7 @@ it("a single paragraph moves the composer controls below wrapped text and back w
     : "{Control>}a{/Control}";
   await userEvent.keyboard(selectAll);
   await insertText("Short prompt");
-  await vi.waitFor(() => expect(controlsBelow()).toBe(false));
+  await vi.waitFor(() => expect(controlsBelow()).toBe(true));
 });
 
 it("opening the right panel keeps the chat on screen", async () => {
