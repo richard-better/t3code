@@ -6,12 +6,12 @@ import {
   getQuestionTextPreview,
   userInputRequestQuestions,
 } from "@t3tools/client-runtime/work-log/user-input";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE,
-  EnvironmentId,
-  ThreadId,
-} from "@t3tools/contracts";
+  type OrchestrationV2ThreadReference,
+  type OrchestrationV2TurnItem,
+} from "@t3tools/contracts/orchestrationV2";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { splitThreadNames } from "@t3tools/client-runtime/thread-origin";
 import { useSyncLayout } from "@legendapp/list/react";
@@ -360,6 +360,19 @@ type WorkEntryRowProps = {
 
 function isRecord(input: unknown): input is Record<string, unknown> {
   return typeof input === "object" && input !== null && !Array.isArray(input);
+}
+
+/** The threads a row names: what a notice is about, who answered, or what a tool call acted on. */
+function rowRelatedThreads(
+  item: OrchestrationV2TurnItem | undefined,
+  environmentId: EnvironmentId,
+): ReadonlyArray<OrchestrationV2ThreadReference> {
+  if (item?.type === "notification") return item.threads ?? [];
+  const reference =
+    item?.type === "user_input_request"
+      ? item.answeredBy
+      : threadActionReference(item, environmentId);
+  return reference ? [reference] : [];
 }
 
 export const SimpleWorkEntryRow = memo(function SimpleWorkEntryRow(props: WorkEntryRowProps) {

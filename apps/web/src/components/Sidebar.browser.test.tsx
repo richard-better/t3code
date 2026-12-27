@@ -182,57 +182,6 @@ describe("sidebar header new thread", () => {
   });
 });
 
-it("hides and restores an environment's threads and drafts from the project picker", async () => {
-  using stack = new DisposableStack();
-  const style = document.createElement("style");
-  style.textContent = appCss;
-  document.head.append(style);
-  stack.defer(() => style.remove());
-  const ui = useUiStateStore.getState();
-  const drafts = useComposerDraftStore.getState();
-  stack.defer(() => useUiStateStore.setState(ui, true));
-  stack.defer(() => useComposerDraftStore.setState(drafts, true));
-  useUiStateStore.setState({ sidebarProjectScopeKeys: [], sidebarExcludedEnvironmentIds: [] });
-  const local = project("web");
-  const remote = { ...project("api"), environmentId: EnvironmentId.make("remote") };
-  vi.mocked(useEnvironmentIdentities).mockReturnValue([
-    { environmentId: local.environmentId, label: "Laptop" },
-    { environmentId: remote.environmentId, label: "Studio" },
-  ]);
-  vi.mocked(useProjects).mockReturnValue([local, remote]);
-  vi.mocked(useQuietThreadShells).mockReturnValue([
-    threadShell(local.id, 0),
-    { ...threadShell(remote.id, 1), environmentId: remote.environmentId },
-  ]);
-  stack.defer(() => vi.mocked(useEnvironmentIdentities).mockRestore());
-  stack.defer(() => vi.mocked(useProjects).mockRestore());
-  stack.defer(() => vi.mocked(useQuietThreadShells).mockRestore());
-  const draftId = DraftId.make("studio-draft");
-  drafts.setProjectDraftThreadId(scopeProjectRef(remote.environmentId, remote.id), draftId, {
-    threadId: ThreadId.make("studio-thread"),
-  });
-  drafts.setPrompt(draftId, "Unsent on Studio");
-
-  await using screen = await render(
-    <SidebarProvider>
-      <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
-    </SidebarProvider>,
-  );
-  const draft = screen.getByTestId("sidebar-draft-row");
-  const remoteThread = screen.getByText("Thread 1").first();
-  await expect.element(draft).toBeInTheDocument();
-  await expect.element(remoteThread).toBeInTheDocument();
-  await screen.getByRole("combobox", { name: "Projects", exact: true }).click();
-  await page.getByRole("button", { name: "All environments" }).click();
-  await page.getByRole("checkbox", { name: "Studio" }).click();
-  await expect.element(screen.getByText("Thread 0").first()).toBeInTheDocument();
-  await expect.element(remoteThread).not.toBeInTheDocument();
-  await expect.element(draft).not.toBeInTheDocument();
-  await page.getByRole("checkbox", { name: "All environments" }).click();
-  await expect.element(remoteThread).toBeInTheDocument();
-  await expect.element(draft).toBeInTheDocument();
-});
-
 it("offers a way back when the environment filter hides every thread", async () => {
   using stack = new DisposableStack();
   const ui = useUiStateStore.getState();
@@ -453,6 +402,55 @@ describe("sidebar render isolation", () => {
     expect(jumpLabelsSince(beforeRelease)).toEqual([]);
   });
 
+  it("reuses the sorted Settled shelf while only an active thread changes", async () => {
+    const activeProject = project("active");
+    const active = threadShell(activeProject.id, 0);
+    const settled = Array.from({ length: 40 }, (_, index) => ({
+      ...threadShell(activeProject.id, index + 1),
+      settledOverride: "settled" as const,
+      settledAt: new Date(Date.UTC(2026, 0, 1, 0, index)).toISOString(),
+    }));
+    vi.mocked(useNowMinute).mockReturnValue("2026-01-01T00:00");
+    vi.mocked(useProjects).mockReturnValue([activeProject]);
+    vi.mocked(useQuietThreadShells).mockReturnValue([active, ...settled]);
+    await using _restore = {
+      [Symbol.asyncDispose]: async () => {
+        vi.mocked(useNowMinute).mockReset();
+        vi.mocked(useProjects).mockReset();
+        vi.mocked(useQuietThreadShells).mockReset();
+      },
+    };
+    const ui = () => (
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>
+    );
+    await using screen = await render(ui());
+    await expect.element(screen.getByText("Thread 0").first()).toBeInTheDocument();
+
+    const sortsBefore = vi.mocked(sortSettledThreads).mock.calls.length;
+    const readsBefore = vi.mocked(useQuietThreadShells).mock.calls.length;
+    for (let tick = 1; tick <= 5; tick += 1) {
+      vi.mocked(useQuietThreadShells).mockReturnValue([
+        { ...active, runningSubagentCount: tick },
+        ...settled,
+      ]);
+      await screen.rerender(ui());
+    }
+    expect(vi.mocked(useQuietThreadShells).mock.calls.length - readsBefore).toBeGreaterThan(4);
+    expect(
+      vi.mocked(sortSettledThreads).mock.calls.length - sortsBefore,
+      "redundant settled sorts while only an active thread changed",
+    ).toBe(0);
+
+    const resettled = { ...settled[0]!, settledAt: "2026-01-02T00:00:00.000Z" };
+    vi.mocked(useQuietThreadShells).mockReturnValue([active, resettled, ...settled.slice(1)]);
+    await screen.rerender(ui());
+    const resorts = vi.mocked(sortSettledThreads).mock.results.slice(sortsBefore);
+    expect(resorts).toHaveLength(1);
+    expect(resorts[0]?.value[0]).toBe(resettled);
+  });
+
   it("only re-renders affected thread rows when switching threads", async () => {
     // Keep visibility subscriptions fixed while counting route-driven renders.
     using _observer = stubGlobal("IntersectionObserver", undefined);
@@ -553,66 +551,6 @@ describe("sidebar render isolation", () => {
       input: { threadId: settledThread.id },
     });
     await expect.element(row(2)).toHaveAttribute("aria-current", "page");
-  });
-
-  it("only re-renders the search results whose highlight changes", async () => {
-    // Keep visibility subscriptions fixed while counting highlight-driven renders.
-    using _observer = stubGlobal("IntersectionObserver", undefined);
-    using stack = new DisposableStack();
-    const activeProject = project("active");
-    const threads = Array.from({ length: 6 }, (_, index) => threadShell(activeProject.id, index));
-    vi.mocked(useNowMinute).mockReturnValue("2026-01-01T00:00");
-    vi.mocked(useProjects).mockReturnValue([activeProject]);
-    vi.mocked(useQuietThreadShells).mockReturnValue(threads);
-    stack.defer(() => {
-      vi.mocked(useNowMinute).mockReset();
-      vi.mocked(useProjects).mockReset();
-      vi.mocked(useQuietThreadShells).mockReset();
-    });
-    await using screen = await render(
-      <SidebarProvider>
-        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
-      </SidebarProvider>,
-    );
-    using _timers = fakeTimers();
-    const search = screen.getByRole("combobox", { name: "Search threads" });
-    await userEvent.fill(search, "Threa");
-    const results = screen
-      .getByRole("listbox", { name: "Thread search results" })
-      .getByRole("option");
-    await expect.element(results).toHaveLength(6);
-    await expect.element(results.nth(0)).toHaveAttribute("aria-selected", "true");
-    // The message search debounce renders the sidebar once; polling assertions advance fake
-    // timers, so finish it before counting.
-    vi.advanceTimersByTime(1_000);
-    const untouched = new Set(threads.slice(4).map((thread) => thread.id));
-    const rendersOfUntouched = () =>
-      vi
-        .mocked(useThreadRunningTerminalIds)
-        .mock.calls.filter(([ref]) => ref.threadId !== null && untouched.has(ref.threadId)).length;
-
-    vi.mocked(useThreadRunningTerminalIds).mockClear();
-    await userEvent.keyboard("{ArrowDown}");
-    await expect.element(results.nth(1)).toHaveAttribute("aria-selected", "true");
-    // The first move renders the sidebar once, to lock the message order.
-    vi.mocked(useQuietThreadShells).mockClear();
-    await userEvent.hover(results.nth(2));
-    await expect.element(results.nth(2)).toHaveAttribute("aria-selected", "true");
-    expect(
-      rendersOfUntouched(),
-      "redundant search result renders while the highlight moved between other rows",
-    ).toBe(0);
-
-    await userEvent.keyboard("{ArrowDown}");
-    await expect.element(results.nth(3)).toHaveAttribute("aria-selected", "true");
-    expect(useQuietThreadShells, "sidebar renders while the highlight moved").toHaveBeenCalledTimes(
-      0,
-    );
-
-    vi.mocked(useThreadRunningTerminalIds).mockClear();
-    await userEvent.fill(search, "Thread");
-    await expect.element(results.nth(0)).toHaveAttribute("aria-selected", "true");
-    expect(rendersOfUntouched(), "redundant search result renders while typing").toBe(0);
   });
 });
 

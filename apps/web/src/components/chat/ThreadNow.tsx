@@ -77,35 +77,58 @@ function ThreadNowLine({
     return observeResize(text, measure);
   });
   return (
-    <div
-      role={announce ? "alert" : undefined}
-      className={cn(
-        lineClassName,
-        "items-baseline",
-        background &&
-          "rounded-t-3xl border border-(--chat-composer-contrast-outline) bg-(--chat-composer-glass-surface) px-4 py-2.5",
-      )}
-      data-composer-work={background || undefined}
-      data-thread-now-line="true"
-    >
-      <span aria-hidden className="flex size-3.5 shrink-0 self-center items-center justify-center">
-        {item.icon}
-      </span>
-      <span ref={textRef} className={cn("min-w-0 truncate", background && "flex-1")}>
-        {item.title}
-        {item.description ? (
-          <>
-            {" "}
-            <span className="ms-0.5 text-muted-foreground/60 light:text-muted-foreground/80">
-              {item.description}
-            </span>
-          </>
-        ) : null}
-      </span>
-      {item.actions ? (
-        <span className="ms-1.5 flex shrink-0 items-baseline gap-2.5">{item.actions}</span>
-      ) : null}
-    </div>
+    <ThreadNowDisclosureContext value={{ open, setOpen, panelId }}>
+      <div
+        className={cn(
+          "mx-auto w-full max-w-(--chat-content-max-width)",
+          background &&
+            "rounded-t-3xl border border-(--chat-composer-contrast-outline) bg-(--chat-composer-glass-surface)",
+        )}
+        data-composer-work={background || undefined}
+      >
+        <div
+          className={cn(
+            lineClassName,
+            "items-baseline",
+            background && "px-4 py-2.5",
+            open && item.details && "pb-0.5",
+          )}
+          data-thread-now-line="true"
+        >
+          <span
+            aria-hidden
+            className="flex size-3.5 shrink-0 self-center items-center justify-center"
+          >
+            {item.icon}
+          </span>
+          {/* Actions stay outside the alert: their timer would be announced every second. */}
+          <span
+            role={announce ? "alert" : undefined}
+            dir="auto"
+            ref={textRef}
+            className={cn("min-w-0 truncate", background && "flex-1")}
+          >
+            {item.title}
+            {item.description ? (
+              <>
+                {" "}
+                <span className="ms-0.5 text-muted-foreground/60 light:text-muted-foreground/80">
+                  {item.description}
+                </span>
+              </>
+            ) : null}
+          </span>
+          {item.actions ? (
+            <span className="ms-1.5 flex shrink-0 items-baseline gap-2.5">{item.actions}</span>
+          ) : null}
+        </div>
+        {background && open && item.details ? (
+          <div className="px-3 pb-1">{item.details}</div>
+        ) : (
+          item.details
+        )}
+      </div>
+    </ThreadNowDisclosureContext>
   );
 }
 

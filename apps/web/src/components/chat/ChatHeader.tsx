@@ -304,7 +304,11 @@ export const ChatHeader = memo(function ChatHeader({
   };
   const projectLabel = activeProject ? (
     <>
-      <ProjectFavicon project={activeProject} className="size-5 rounded-md sm:size-6" />
+      <ProjectFavicon
+        project={activeProject}
+        fallbackProjects={iconFallbacks}
+        className="size-5 rounded-md sm:size-6"
+      />
       <MiddleTruncate
         data-slot="workspace-breadcrumb-text"
         value={activeProjectName ?? ""}
@@ -346,6 +350,7 @@ export const ChatHeader = memo(function ChatHeader({
                       aria-label={gt`New thread in ${{ project: activeProjectName }}`}
                       onClick={onNewThreadInProject}
                       className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-sm font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      data-abandons-rename
                     />
                   }
                   label={

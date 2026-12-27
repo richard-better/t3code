@@ -335,6 +335,7 @@ import {
 } from "../state/server";
 import { holdBrowserTraceUploads } from "../state/browserTraceUpload";
 import { hostEnvironmentIdAtom, localEnvironmentIdAtom } from "../state/primaryEnvironment";
+import { FORK_UNAVAILABLE } from "@t3tools/client-runtime/state/composer-dispatch";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import {
   resolveProviderMentionSkillsForCwd,
@@ -412,7 +413,6 @@ import {
   WorkspaceTitlebarControls,
 } from "./chat/PanelLayoutControls";
 import type { ExpandedImagePreview } from "./chat/ExpandedImagePreview";
-import { ThreadDetailsPanel } from "./chat/ThreadDetailsPanel";
 import { NewThreadBackground } from "./newThreadBackground/NewThreadBackground";
 import { NoActiveThreadState } from "./NoActiveThreadState";
 import {
@@ -3996,7 +3996,7 @@ export default function ChatView(props: ChatViewProps) {
           <div className="chat-content-lane">
             <PendingMergeBackRow />
           </div>
-        )}
+        ) : null}
         <ThreadNow key={routeThreadKey} attention={attentionNow} goal={goalNow} />
         {threadStatusLine}
         {pendingGuestMessageCount > 0 && isServerThread && activeThread ? (
@@ -4291,7 +4291,7 @@ export default function ChatView(props: ChatViewProps) {
             onDrop={workspaceFileDropHandlers.onDrop}
           >
             {isDraftHeroState && !embedded ? <NewThreadBackground /> : null}
-            <ThreadFind onClose={focusComposerStable} />
+            <ThreadFind stepRef={findStepRef} onClose={focusComposerStable} />
             {isWorkspaceFileDragActive ? <WorkspaceFileDropOverlay /> : null}
             <ChatBannerLane
               environmentId={activeThread.environmentId}
@@ -4314,6 +4314,10 @@ export default function ChatView(props: ChatViewProps) {
             />
             <div
               {...conversationArea}
+              onPointerDownCapture={(event) => {
+                if (!event.isPrimary || event.button !== 0) return;
+                lockSelectionDuringTimelineDrag(composerOverlayElement, view);
+              }}
               className={cn(
                 "relative flex min-h-0 flex-1 flex-col",
                 // The new thread page shows its Unsplash background through the empty timeline.
@@ -4829,7 +4833,7 @@ export default function ChatView(props: ChatViewProps) {
                   onConfirm={handleSwitchCheckoutToThreadStable}
                 />
 
-                <ThreadDetailsPanel
+                <ThreadDetailsPanelHost
                   anchor={threadPanelPopoverAnchorRef}
                   handle={threadPanelPopoverHandle}
                   forceNewWorktree={multipleModelSelections !== null}
@@ -4877,15 +4881,16 @@ export default function ChatView(props: ChatViewProps) {
                     )
                   }
                   gitCwd={gitCwd}
-                  workspaceMutationId={workspaceRevision.revision}
+                  workspace={threadWorkspace}
                   isGitRepo={isGitRepo}
                   offersWorkspaceModes={workspaceModesOffered}
-                  envLocked={envLocked}
+                  envLocked={workspaceLocked}
+                  machineLocked={machineLocked}
                   availableEnvironments={logicalProjectEnvironments}
                   autoEnvironmentLabel={autoEnvironmentLabel}
                   onAutoEnvironment={
                     draftId &&
-                    !envLocked &&
+                    !machineLocked &&
                     canAutoBalanceEnvironments &&
                     loadBalancingSettings.loadBalancingEnabled
                       ? onAutoEnvironmentStable
@@ -4916,7 +4921,6 @@ export default function ChatView(props: ChatViewProps) {
                   usage={{
                     providerInstanceId: activeProviderInstanceId,
                     model: activeUsageModel,
-                    providers: providerStatuses,
                     sources: serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES,
                     contextWindow: activeContextWindow,
                   }}

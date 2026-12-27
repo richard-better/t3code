@@ -5537,6 +5537,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 )}
               >
                 {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
+                {keys.length > 0 ? (
+                  <Button
+                    type="button"
+                    size="xs"
+                    disabled={duplicateNames || !canStorePastedSecrets || savingKeys}
+                    onClick={() => secureKeysStable()}
+                  >
+                    {keys.length === 1
+                      ? gt`Secure key`
+                      : gt`Secure all (${{ count: keys.length }})`}
+                  </Button>
+                ) : null}
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"

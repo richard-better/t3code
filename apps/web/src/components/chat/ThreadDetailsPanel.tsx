@@ -104,6 +104,13 @@ interface ThreadDetailsPanelProps extends Pick<
   taskList: TaskListPlan | null;
 }
 
+const scratchWorkspaceRootAtomFamily = Atom.family((environmentId: EnvironmentId) =>
+  Atom.make((get): string | null | undefined => {
+    const config = get(serverEnvironment.configValueAtom(environmentId));
+    return config == null ? undefined : (config.scratchWorkspaceRoot ?? null);
+  }).pipe(Atom.withLabel(`web-scratch-workspace-root:${environmentId}`)),
+);
+
 export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
   const visible = useClientSettings(resolveThreadDetailsVisibility);
   const order = useClientSettings(resolveThreadDetailsOrder);
@@ -199,9 +206,9 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
       {(density) => {
         // Section flags follow the rows that will render, so no empty section steals the divider rule.
         const show = {
-          environment: density === "full" && visible.environment,
-          workspace: density === "full" && visible.workspace,
-          openIn: density !== "essential" && visible.openIn && props.showOpenInPicker,
+          environment: visible.environment,
+          workspace: visible.workspace,
+          openIn: visible.openIn && props.showOpenInPicker,
           scripts: visible.scripts && props.activeProjectScripts !== undefined,
           branch: offersGit && folderIsRepo && visible.branch,
           // Without a branch selector, linked pull requests and issues still need somewhere to show.
@@ -211,7 +218,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             offersGit &&
             props.activeProjectName !== undefined &&
             (folderIsRepo || (!tracksFolders && taskFolder === null)) &&
-            (visible.gitActions || (visible.changes && folderIsRepo)),
+            (visible.gitActions || (showChanges && folderIsRepo)),
           // Also for a project that tracks nothing: a thread can change a submodule.
           repositories: offersGit && density !== "essential" && visible.repositories,
         };
@@ -226,7 +233,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           showGitControls: props.offersWorkspaceModes,
         } satisfies ComponentProps<typeof BranchToolbar>;
         const openInProps = {
-          keybindings: props.keybindings,
+          openFavoriteEditorShortcutLabel: shortcutLabelForCommand(
+            props.keybindings,
+            "editor.openFavorite",
+          ),
           environmentId: props.environmentId,
           availableEditors: props.availableEditors,
           openInCwd: props.gitCwd,
@@ -288,7 +298,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               <GitActionsControl
                 compact={density !== "full"}
                 showActions={visible.gitActions}
-                showChanges={visible.changes}
+                showChanges={showChanges}
                 gitCwd={props.gitCwd}
                 name={props.activeProjectName ?? ""}
                 workspaceMutationId={props.workspaceMutationId}
@@ -336,7 +346,11 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               <ThreadDetailsTasks plan={props.taskList} compact={density !== "full"} />
             ) : null,
           usage: visible.usage ? (
-            <ThreadDetailsUsage {...props.usage} environmentId={props.environmentId} />
+            <ThreadDetailsUsage
+              {...props.usage}
+              environmentId={props.environmentId}
+              cwd={props.gitCwd}
+            />
           ) : null,
           context:
             visible.context && props.usage.contextWindow ? (
@@ -352,7 +366,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               {show.openIn && props.localMac && (
                 <OpenInPicker {...openInProps} displayMode="shortcuts" />
               )}
-              <ThreadDetailsBlocks order={order} blocks={blocks} density={density} />
+              <ThreadDetailsBlocks order={order} blocks={blocks} />
 
               {/* Shown only when no section above has content, so an emptied card can be refilled.
                   `:not(:empty)` instead of `>*` makes WebKit restyle the page for each added icon. */}

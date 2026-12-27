@@ -14,6 +14,7 @@ import {
   FileIcon,
   FolderIcon,
   ImageIcon,
+  KeyRoundIcon,
   PlayIcon,
   PlusIcon,
   XIcon,
@@ -866,7 +867,7 @@ export function ComposerAttachButton({
 }) {
   const gt = useGT();
   const icon = <PlusIcon aria-hidden="true" />;
-  if (onPickFolder === undefined) {
+  if (onPickFolder === undefined && onAddSecret === undefined) {
     return (
       <SharedTooltipTrigger
         render={

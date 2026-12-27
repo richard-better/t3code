@@ -33,7 +33,7 @@ vi.mock(import("../../state/orchestration"), async (importOriginal) => {
 
 import { render } from "../../../test/render";
 import { backgroundWorkNowItems } from "./ThreadActivityBanners";
-import { ThreadWork } from "./ThreadNow";
+import { ThreadNow, ThreadWork } from "./ThreadNow";
 
 it("offers to open a subagent running in a linked environment", async () => {
   const remoteItemId = TurnItemId.make("subagent-item-1");
@@ -175,7 +175,6 @@ it("offers Details for a task the line already shows only when the line is cut o
 it("keeps the ticking timer out of the alert that says a task waits on you", async () => {
   await using _screen = await render(
     <ThreadNow
-      work={null}
       goal={null}
       attention={
         backgroundWorkNowItems({

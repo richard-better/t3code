@@ -120,7 +120,7 @@ async function setup() {
       for (const listener of state.listeners) listener();
       const props = {
         environmentId: selected,
-        keybindings: DEFAULT_RESOLVED_KEYBINDINGS,
+        openFavoriteEditorShortcutLabel: null,
         availableEditors,
         openInCwd,
         localMac: panel,

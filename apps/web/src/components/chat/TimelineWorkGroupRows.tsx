@@ -420,7 +420,7 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
     </span>
   );
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 select-none">
       <div className="min-w-0 flex-1">
         {agents ? (
           <WorkDisclosure

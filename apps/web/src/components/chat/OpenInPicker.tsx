@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { FinderIcon, ForkAppIcon, Zed } from "../Icons";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
@@ -17,7 +18,7 @@ import {
   useRemoteOpenHint,
   useRemoteOpenState,
 } from "../../remoteOpen";
-import { useEnvironment } from "../../state/environments";
+import { environmentCatalog } from "../../connection/catalog";
 import { ChevronDownIcon, SquareArrowOutUpRightIcon } from "lucide-react";
 
 import { Group, GroupSeparator } from "../ui/group";
@@ -28,9 +29,6 @@ import {
   MenuPopup,
   MenuSeparator,
   MenuShortcut,
-  MenuSub,
-  MenuSubTrigger,
-  MenuSubPopup,
   MenuTrigger,
 } from "../ui/menu";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -79,7 +77,6 @@ export const OpenInPicker = memo(function OpenInPicker({
   openInCwdIsFile = false,
   localMac = false,
   onOpenInFork,
-  presentation = "toolbar",
   compact = false,
   enableShortcut = true,
   displayMode = "toolbar",
@@ -92,7 +89,6 @@ export const OpenInPicker = memo(function OpenInPicker({
   openInCwdIsFile?: boolean;
   localMac?: boolean;
   onOpenInFork?: (() => void) | undefined;
-  presentation?: "toolbar" | "menu";
   compact?: boolean;
   enableShortcut?: boolean;
   displayMode?: "toolbar" | "panel" | "shortcuts";
@@ -229,7 +225,7 @@ export const OpenInPicker = memo(function OpenInPicker({
           ))}
           {pinnedApps.length > 0 && otherOptions.length > 0 && <MenuSeparator />}
           {options.length === 0 && !pinnedApps.length && (
-            <MenuItem density={presentation === "menu" ? "touch" : "default"} disabled>
+            <MenuItem disabled>
               <T>No installed editors found</T>
             </MenuItem>
           )}
@@ -238,7 +234,7 @@ export const OpenInPicker = memo(function OpenInPicker({
               disabled={!openInCwd || !canOpenEditor}
               key={value}
               onClick={() => {
-                if (presentation === "menu" || pinnedApps.length > 0) {
+                if (pinnedApps.length > 0) {
                   void openInEditor(value);
                 } else {
                   setPreferredEditor(value);

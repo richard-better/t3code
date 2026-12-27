@@ -100,6 +100,7 @@ import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./time
 import {
   MESSAGE_HEADING_LEVEL,
   MessageAuthorHeading,
+  OwnerMessageAuthorContext,
   ThreadMessageHeader,
   TimelineRowTimestamp,
 } from "./TimelineRowParts";
@@ -1253,6 +1254,7 @@ function UserTimelineRow({
         {folded ? (
           <ThreadMessageHeader
             title={senderLabel}
+            genericTitle={!senderTitle}
             preview={foldSummary}
             expanded={expanded}
             onToggle={() => setExpanded((value) => !value)}
